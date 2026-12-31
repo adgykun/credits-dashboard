@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-31T10:10:13+08:00",
+  "snapshot": "2026-12-31T10:13:40+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -22,8 +22,8 @@
       "visibility": "auto",
       "rule": "订阅型体验权益（非积分余额），7 天一轮；到期后首次 login 自动领取新一轮，脚本 30 分钟级监控并在到期点续接",
       "source": "Actions 签到时回读 codingplan.expires_at",
-      "lastCheckin": "2026-12-31T10:00",
-      "reportedAt": "2026-12-31T10:00:08+08:00"
+      "lastCheckin": "2026-12-31T10:13",
+      "reportedAt": "2026-12-31T10:13:40+08:00"
     },
     {
       "name": "TRAE",
