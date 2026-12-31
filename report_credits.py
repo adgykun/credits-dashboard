@@ -20,6 +20,9 @@ import time
 import urllib.error
 import urllib.request
 
+# 本脚本由各签到仓库下载到 /tmp 执行，需把仓库检出目录加入模块搜索路径
+sys.path.insert(0, os.getcwd())
+
 API = "https://api.github.com/repos/adgykun/credits-dashboard/contents/data.json"
 RAW = "https://raw.githubusercontent.com/adgykun/credits-dashboard/main/data.json"
 BJ = datetime.timezone(datetime.timedelta(hours=8))
