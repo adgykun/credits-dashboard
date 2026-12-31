@@ -219,22 +219,33 @@ def collect_atomgit():
         raise RuntimeError(u["error"])
     used = u.get("calls_used")
     limit = u.get("call_limit")
-    balance = "%s · 已用 %s / %s 次" % (u.get("plan") or "CodingPlan", used, limit)
+    plan = u.get("plan") or "CodingPlan"
+    # 7 天只是体验资格周期；调用额度按 5 小时滚动窗口限流（默认 300 次/5h），
+    # 窗口到期自动重置，与资格是否到期无关。
+    wh = u.get("window_hours") or 5
+    pct = u.get("usage_percent")
+    win_txt = "%s 小时窗口已用 %s / %s 次" % (wh, used, limit)
+    if pct is not None:
+        win_txt += "（%s%%）" % pct
     packs = []
-    if limit is not None:
+    if u.get("expires_at"):
         packs.append({
-            "desc": "%s 体验权益" % (u.get("plan") or "CodingPlan"),
+            "desc": "%s 体验资格（额度 %s 小时滚动）" % (plan, wh),
             "day": "",
-            "expire": (u.get("expires_at") or "")[:16],
-            "limit": limit,
-            "used": used or 0,
-            "remaining": round(max(0, float(limit) - float(used or 0)), 3),
+            "expire": (u.get("expires_at") or "")[:19],
         })
     return {
         "expire": u.get("expires_at"),
-        "balance": balance,
+        "balance": "%s · %s" % (plan, win_txt),
         "packs": packs,
-        "source": "Actions 签到时回读 codingplan.expires_at",
+        "quota": {
+            "windowHours": wh,
+            "callLimit": limit,
+            "callsUsed": used,
+            "usagePercent": pct,
+            "windowResetAt": u.get("reset_at") or None,
+        },
+        "source": "Actions 签到时回读 codingplan.expires_at（资格）+ current_usage / rate_limit_windows（5 小时窗口）",
     }
 
 
