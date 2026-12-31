@@ -189,7 +189,7 @@ const visClass = {auto:'auto', partial:'partial', manual:'manual'};
 const order = {soon:0, mid:1, far:2, none:3};
 
 let filter = 'all';
-const filters = [['all','全部'],['expire','有到期日'],['soon','3 天内到期'],['mid','14 天内到期']];
+const filters = [['all','全部'],['expire','有到期日'],['soon','3 天内到期'],['mid','3–14 天内到期']];
 document.getElementById('toolbar').innerHTML = filters.map(([k,l]) => `<button type="button" data-f="${k}" class="${k===filter?'active':''}">${l}</button>`).join('');
 document.getElementById('toolbar').onclick = e => {
   const b = e.target.closest('button');
@@ -205,7 +205,7 @@ function render(){
     ['', ps.length, '活跃积分/权益平台'],
     ['urgent', ps.filter(p => level(p) === 'soon').length, '3 天内到期 / 清零'],
     ['ok', ps.filter(p => p.expire).length, '已自动上报到期日'],
-    ['', ps.filter(p => level(p) === 'soon' || level(p) === 'mid').length, '14 天内到期 / 清零']
+    ['', ps.filter(p => level(p) === 'mid').length, '3–14 天内到期']
   ].map(([cls,n,l]) => `<div class="kpi ${cls}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
 
   const list = ps.filter(p => {
