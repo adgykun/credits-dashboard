@@ -349,17 +349,17 @@ def collect_chatglm():
     }
 
 
-def _wb_kv_get(path, as_json=True):
-    url = "https://api.cloudflare.com/client/v4/accounts/%s/storage/kv/namespaces/%s/%s" % (
-        os.environ["CF_ACCOUNT_ID"], os.environ["CHECKIN_KV_ID"], path
-    )
-    req = urllib.request.Request(url, headers={
-        "Authorization": "Bearer " + os.environ["CF_API_TOKEN"],
-        "Accept": "application/json",
-    })
-    with urllib.request.urlopen(req, timeout=20) as r:
-        text = r.read().decode()
-    return json.loads(text) if as_json else text
+def _wb_credentials():
+    """从环境变量取 WorkBuddy 的 OAuth Bearer token 与 uid（由 workbuddy-daily 工作流传入）。"""
+    token = (os.environ.get("WB_ACCESS_TOKEN") or "").strip()
+    uid = (os.environ.get("WB_UID") or "").strip()
+    if not token:
+        return None, None
+    if not token.startswith("eyJ"):
+        raise RuntimeError("WB_ACCESS_TOKEN 不可用（不是 JWT）")
+    if not uid:
+        raise RuntimeError("缺少 WB_UID（WorkBuddy 账号标识）")
+    return token, uid
 
 
 def _wb_parse_expire(val):
@@ -376,27 +376,6 @@ def _wb_parse_expire(val):
         return dt.astimezone(BJ).isoformat(timespec="seconds")
     except ValueError:
         return None
-
-
-def _wb_credentials():
-    """从 Cloudflare KV 取 WorkBuddy 的 OAuth Bearer token 与 uid。"""
-    kv = _wb_kv_get("keys?prefix=v1:acct:workbuddy:")
-    keys = [k["name"] for k in (kv.get("result") or [])]
-    print("[debug workbuddy] kv keys:", len(keys))
-    if not keys:
-        return None, None
-    rec = json.loads(_wb_kv_get("values/" + urllib.parse.quote(keys[0], safe=""), as_json=False))
-    uid = keys[0].rsplit(":", 1)[-1]
-    cred = rec.get("cred") or {}
-    raw = cred.get("accessToken") or ""
-    if isinstance(raw, str) and raw.strip().startswith("{"):
-        obj = json.loads(raw)
-        token = (obj.get("accessToken") or obj.get("token") or "").strip()
-    else:
-        token = raw.strip()
-    if not token.startswith("eyJ"):
-        raise RuntimeError("KV 中 accessToken 不可用（加密或缺失）")
-    return token, uid
 
 
 def _wb_models_headers(token, uid):
@@ -561,7 +540,7 @@ def _wb_fetch_growth(token, uid):
 def collect_wb_models():
     token, uid = _wb_credentials()
     if not token:
-        return {"models": None, "source": "KV 中无 WorkBuddy 账号"}
+        return {"models": None, "source": "未提供 WorkBuddy 凭据（WB_ACCESS_TOKEN）"}
     models = _wb_fetch_models(token, uid)
     print("[debug workbuddy] models:", [(m["name"], m["usedPercent"], m["status"]) for m in models])
     growth = None
@@ -574,7 +553,7 @@ def collect_wb_models():
 
 
 def collect_workbuddy():
-    """复用 KV 中的 copilot.tencent.com OAuth Bearer token 直接查 get-user-resource。
+    """复用 OAuth Bearer token 直接查 get-user-resource。
 
     鉴权走 Authorization: Bearer（不是网页 Cookie），与 magpie-codebuddy 等客户端一致。
     响应路径 data.Response.Data.Accounts[]，每包到期优先 DeductionEndTime（毫秒），
@@ -582,7 +561,7 @@ def collect_workbuddy():
     """
     token, uid = _wb_credentials()
     if not token:
-        return {"expire": None, "balance": None, "source": "KV 中无 WorkBuddy 账号"}
+        return {"expire": None, "balance": None, "source": "未提供 WorkBuddy 凭据（WB_ACCESS_TOKEN）"}
 
     endpoints = [
         "https://www.workbuddy.cn/billing/meter/get-user-resource",
