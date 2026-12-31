@@ -221,7 +221,7 @@ def collect_chatglm():
     }
 
 
-def _wb_kv_get(path):
+def _wb_kv_get(path, as_json=True):
     url = "https://api.cloudflare.com/client/v4/accounts/%s/storage/kv/namespaces/%s/%s" % (
         os.environ["CF_ACCOUNT_ID"], os.environ["CHECKIN_KV_ID"], path
     )
@@ -230,7 +230,8 @@ def _wb_kv_get(path):
         "Accept": "application/json",
     })
     with urllib.request.urlopen(req, timeout=20) as r:
-        return json.loads(r.read().decode())
+        text = r.read().decode()
+    return json.loads(text) if as_json else text
 
 
 def _wb_parse_expire(val):
@@ -262,7 +263,7 @@ def collect_workbuddy():
     if not keys:
         return {"expire": None, "balance": None, "source": "KV 中无 WorkBuddy 账号"}
 
-    rec = json.loads(_wb_kv_get("values/" + urllib.parse.quote(keys[0], safe=""))["result"])
+    rec = json.loads(_wb_kv_get("values/" + urllib.parse.quote(keys[0], safe=""), as_json=False))
     uid = keys[0].rsplit(":", 1)[-1]
     cred = rec.get("cred") or {}
     raw = cred.get("accessToken") or ""
