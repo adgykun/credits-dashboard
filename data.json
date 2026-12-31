@@ -1150,6 +1150,45 @@
   },
   "claims": [
     {
+      "day": "2026-12-31",
+      "at": "2026-12-31T10:39:48+08:00",
+      "platform": "智谱清言 ChatGLM",
+      "repo": "chatglm-daily",
+      "desc": "每日登录积分（当日有效）",
+      "amount": null,
+      "expire": "2027-01-01T00:00",
+      "balance": null,
+      "run": null,
+      "approx": false,
+      "daily": true
+    },
+    {
+      "day": "2026-12-31",
+      "at": "2026-12-31T10:39:34+08:00",
+      "platform": "天工",
+      "repo": "tiangong-daily",
+      "desc": "每日登录赠送",
+      "amount": 300.0,
+      "expire": "2027-01-01T00:00",
+      "balance": null,
+      "run": null,
+      "approx": false,
+      "daily": true
+    },
+    {
+      "day": "2026-12-31",
+      "at": "2026-12-31T10:38:10+08:00",
+      "platform": "百度搭子 DuMate",
+      "repo": "dumate-daily",
+      "desc": "每日签到赠送",
+      "amount": 100.0,
+      "expire": "2027-01-01T00:00",
+      "balance": null,
+      "run": null,
+      "approx": false,
+      "daily": true
+    },
+    {
       "at": "2026-12-31T04:47:46+08:00",
       "day": "2026-12-31",
       "platform": "TRAE",
@@ -1258,6 +1297,19 @@
       "approx": false
     },
     {
+      "day": "2026-12-30",
+      "at": "2026-12-30T00:28:43+08:00",
+      "platform": "智谱清言 ChatGLM",
+      "repo": "chatglm-daily",
+      "desc": "每日登录积分（当日有效）",
+      "amount": null,
+      "expire": "2026-12-31T00:00",
+      "balance": null,
+      "run": null,
+      "approx": false,
+      "daily": true
+    },
+    {
       "at": "2026-12-29T05:13:08+08:00",
       "day": "2026-12-29",
       "platform": "百度搭子 DuMate",
@@ -1282,6 +1334,19 @@
       "approx": false
     },
     {
+      "day": "2026-12-29",
+      "at": "2026-12-29T05:13:08+08:00",
+      "platform": "百度搭子 DuMate",
+      "repo": "dumate-daily",
+      "desc": "每日签到赠送",
+      "amount": 100,
+      "expire": "2026-12-30T00:00",
+      "balance": null,
+      "run": null,
+      "approx": false,
+      "daily": true
+    },
+    {
       "at": "2026-12-29T02:56:49+08:00",
       "day": "2026-12-29",
       "platform": "WorkBuddy 国内版",
@@ -1292,6 +1357,19 @@
       "balance": null,
       "run": "https://github.com/adgykun/workbuddy-daily/actions/runs/52363210810",
       "approx": false
+    },
+    {
+      "day": "2026-12-29",
+      "at": "2026-12-29T02:23:06+08:00",
+      "platform": "天工",
+      "repo": "tiangong-daily",
+      "desc": "每日登录赠送",
+      "amount": 300,
+      "expire": "2026-12-30T00:00",
+      "balance": null,
+      "run": null,
+      "approx": false,
+      "daily": true
     },
     {
       "at": "2026-12-28T02:18:21+08:00",
@@ -1330,6 +1408,32 @@
       "approx": false
     },
     {
+      "day": "2026-12-28",
+      "at": "2026-12-28T02:05:51+08:00",
+      "platform": "天工",
+      "repo": "tiangong-daily",
+      "desc": "每日登录赠送",
+      "amount": 300,
+      "expire": "2026-12-29T00:00",
+      "balance": null,
+      "run": null,
+      "approx": false,
+      "daily": true
+    },
+    {
+      "day": "2026-12-28",
+      "at": "2026-12-28T01:17:06+08:00",
+      "platform": "智谱清言 ChatGLM",
+      "repo": "chatglm-daily",
+      "desc": "每日登录积分（当日有效）",
+      "amount": null,
+      "expire": "2026-12-29T00:00",
+      "balance": null,
+      "run": null,
+      "approx": false,
+      "daily": true
+    },
+    {
       "at": "2026-12-28T01:13:07+08:00",
       "day": "2026-12-28",
       "platform": "百度搭子 DuMate",
@@ -1354,6 +1458,19 @@
       "approx": false
     },
     {
+      "day": "2026-12-28",
+      "at": "2026-12-28T01:13:07+08:00",
+      "platform": "百度搭子 DuMate",
+      "repo": "dumate-daily",
+      "desc": "每日签到赠送",
+      "amount": 100,
+      "expire": "2026-12-29T00:00",
+      "balance": null,
+      "run": null,
+      "approx": false,
+      "daily": true
+    },
+    {
       "at": "2026-12-27T23:27:14+08:00",
       "day": "2026-12-27",
       "platform": "百度搭子 DuMate",
@@ -1376,6 +1493,19 @@
       "balance": null,
       "run": "https://github.com/adgykun/dumate-daily/actions/runs/52130103219",
       "approx": false
+    },
+    {
+      "day": "2026-12-27",
+      "at": "2026-12-27T23:27:14+08:00",
+      "platform": "百度搭子 DuMate",
+      "repo": "dumate-daily",
+      "desc": "每日签到赠送",
+      "amount": 100,
+      "expire": "2026-12-28T00:00",
+      "balance": null,
+      "run": null,
+      "approx": false,
+      "daily": true
     },
     {
       "at": "2026-12-27T01:53:50+08:00",
@@ -1426,6 +1556,19 @@
       "approx": false
     },
     {
+      "day": "2026-12-26",
+      "at": "2026-12-26T02:40:30+08:00",
+      "platform": "智谱清言 ChatGLM",
+      "repo": "chatglm-daily",
+      "desc": "每日登录积分（当日有效）",
+      "amount": null,
+      "expire": "2026-12-27T00:00",
+      "balance": null,
+      "run": null,
+      "approx": false,
+      "daily": true
+    },
+    {
       "at": "2026-12-25T09:00:00+08:00",
       "day": "2026-12-25",
       "platform": "百度搭子 DuMate",
@@ -1462,6 +1605,32 @@
       "approx": false
     },
     {
+      "day": "2026-12-25",
+      "at": "2026-12-25T02:48:08+08:00",
+      "platform": "天工",
+      "repo": "tiangong-daily",
+      "desc": "每日登录赠送",
+      "amount": 300,
+      "expire": "2026-12-26T00:00",
+      "balance": null,
+      "run": null,
+      "approx": false,
+      "daily": true
+    },
+    {
+      "day": "2026-12-25",
+      "at": "2026-12-25T02:41:05+08:00",
+      "platform": "智谱清言 ChatGLM",
+      "repo": "chatglm-daily",
+      "desc": "每日登录积分（当日有效）",
+      "amount": null,
+      "expire": "2026-12-26T00:00",
+      "balance": null,
+      "run": null,
+      "approx": false,
+      "daily": true
+    },
+    {
       "at": "2026-12-24T09:00:00+08:00",
       "day": "2026-12-24",
       "platform": "百度搭子 DuMate",
@@ -1484,6 +1653,19 @@
       "balance": null,
       "run": null,
       "approx": true
+    },
+    {
+      "day": "2026-12-24",
+      "at": "2026-12-24T03:02:03+08:00",
+      "platform": "天工",
+      "repo": "tiangong-daily",
+      "desc": "每日登录赠送",
+      "amount": 300,
+      "expire": "2026-12-25T00:00",
+      "balance": null,
+      "run": null,
+      "approx": false,
+      "daily": true
     },
     {
       "at": "2026-12-24T00:00:37+08:00",
