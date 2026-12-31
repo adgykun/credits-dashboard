@@ -533,6 +533,92 @@ def norm_expire(value):
     return s + "+08:00"
 
 
+# AtomGit 为 7 天一轮权益续领（非积分到账、非过期），不记入领取记录
+CLAIM_SKIP = {"atomgit-grow"}
+# AStudio 的 points/balance 只给汇总池，用余额增量识别当日到账
+CLAIM_DELTA = {"astudio-daily"}
+
+
+def run_url():
+    server = os.environ.get("GITHUB_SERVER_URL") or "https://github.com"
+    repo = os.environ.get("GITHUB_REPOSITORY") or ""
+    rid = os.environ.get("GITHUB_RUN_ID") or ""
+    if repo and rid:
+        return "%s/%s/actions/runs/%s" % (server, repo, rid)
+    return None
+
+
+def pack_sig(p):
+    return (
+        str(p.get("desc") or ""), str(p.get("day") or ""),
+        str(p.get("expire") or ""), str(p.get("limit") or ""),
+    )
+
+
+def parse_bj_ts(s):
+    s = str(s or "").strip().replace(" ", "T")
+    if not s:
+        return None
+    if len(s) == 16:
+        s += ":00"
+    if "+" not in s and not s.endswith("Z"):
+        s += "+08:00"
+    try:
+        return datetime.datetime.fromisoformat(s).timestamp()
+    except ValueError:
+        return None
+
+
+def is_daily_reset(p):
+    """当日发放、次日零点清零的积分不结转，不记入领取历史。"""
+    start = parse_bj_ts(str(p.get("day") or "")[:10] + "T00:00:00")
+    end = parse_bj_ts(p.get("expire"))
+    if start is None or end is None:
+        return False
+    return 0 < end - start <= 86400
+
+
+def build_claims(platform, name, old_packs, new_packs, updates, ts):
+    """对比本次与上次逐笔包，生成本次新增到账的领取记录。"""
+    if platform in CLAIM_SKIP or not new_packs:
+        return []
+    out = []
+    balance = updates.get("balance")
+    url = run_url()
+    if platform in CLAIM_DELTA:
+        old_act = next((p.get("limit") for p in old_packs if p.get("desc") == "活动积分"), None)
+        new_act = next((p.get("limit") for p in new_packs if p.get("desc") == "活动积分"), None)
+        if old_act is not None and new_act is not None and float(new_act) > float(old_act):
+            out.append({
+                "at": ts, "day": ts[:10], "platform": name, "repo": platform,
+                "desc": "每日登录积分（活动积分池）",
+                "amount": round(float(new_act) - float(old_act), 3),
+                "expire": (next((p.get("expire") for p in new_packs if p.get("desc") == "活动积分"), None) or None),
+                "balance": balance, "run": url,
+            })
+        return out
+    if not old_packs:  # 首次采集，存量不冒充今日领取
+        return []
+    seen = {pack_sig(p) for p in old_packs}
+    for p in new_packs:
+        sig = pack_sig(p)
+        if sig in seen or is_daily_reset(p):
+            continue
+        seen.add(sig)
+        lim = p.get("limit")
+        # 汇总型或额度字段缺失时不记录为具体到账笔
+        if lim is None or float(lim) <= 0:
+            continue
+        out.append({
+            "at": ts, "day": p.get("day") or ts[:10], "platform": name, "repo": platform,
+            "desc": p.get("desc") or "积分包",
+            "amount": round(float(lim), 3),
+            "expire": p.get("expire") or None,
+            "balance": balance, "run": url,
+        })
+    return out
+
+
 def merge(token, platform, updates):
     ts = now_bj()
     updates = dict(updates)
@@ -546,6 +632,7 @@ def merge(token, platform, updates):
             if target is None:
                 print("[report] 未知平台 %s，跳过" % platform)
                 return False
+            old_packs = list((data.get("packs") or {}).get(platform) or [])
             for k, v in updates.items():
                 if k == "packs":
                     if v:
@@ -565,6 +652,20 @@ def merge(token, platform, updates):
             if updates.get("expire"):
                 target["visibility"] = "auto"
             data["snapshot"] = ts
+            claims = build_claims(platform, target["name"], old_packs, updates.get("packs"), updates, ts)
+            if claims:
+                existing = data.setdefault("claims", [])
+                keys = {(c.get("repo"), c.get("at"), c.get("desc"), c.get("amount")) for c in existing}
+                for c in claims:
+                    k = (c.get("repo"), c.get("at"), c.get("desc"), c.get("amount"))
+                    if k not in keys:
+                        existing.append(c)
+                        keys.add(k)
+                existing.sort(key=lambda c: c.get("at") or "", reverse=True)
+                data["claims"] = existing[:400]
+                print("[report] 新增领取记录 %d 条: %s" % (
+                    len(claims), ", ".join("%s %s" % (c.get("amount"), c.get("desc")) for c in claims[:5])
+                ))
             gh_request(API, token, "PUT", {
                 "message": "chore: report %s expiry (%s)" % (platform, ts[:16]),
                 "sha": f["sha"],
