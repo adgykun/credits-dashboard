@@ -43,7 +43,7 @@
       "name": "讯飞 AStudio",
       "repo": "astudio-daily",
       "daily": "+100 / 天",
-      "balance": "通用积分 300 · 活动积分 300",
+      "balance": "活动积分 300 · 通用积分 0",
       "expire": "2027-01-29T16:26:30+08:00",
       "visibility": "auto",
       "rule": "每日登录积分观测，活动积分 31 天有效；客户端显示的活动积分到期时间即当前批次最晚到期日",
@@ -1201,6 +1201,18 @@
       "approx": false
     },
     {
+      "at": "2026-12-31T04:47:30+08:00",
+      "day": "2026-12-31",
+      "platform": "讯飞 AStudio",
+      "repo": "astudio-daily",
+      "desc": "每日登录积分（活动积分池）",
+      "amount": 100,
+      "expire": "2027-01-29T16:26:30+08:00",
+      "balance": "活动积分 300 · 通用积分 0",
+      "run": "https://github.com/adgykun/astudio-daily/actions/runs/52836855210",
+      "approx": false
+    },
+    {
       "at": "2026-12-31T03:59:07+08:00",
       "day": "2026-12-31",
       "platform": "WorkBuddy 国内版",
@@ -1298,6 +1310,18 @@
       "approx": false
     },
     {
+      "at": "2026-12-30T05:15:03+08:00",
+      "day": "2026-12-30",
+      "platform": "讯飞 AStudio",
+      "repo": "astudio-daily",
+      "desc": "每日登录积分（活动积分池）",
+      "amount": 100,
+      "expire": "2027-01-29T16:26:30+08:00",
+      "balance": "活动积分 200 · 通用积分 0",
+      "run": "https://github.com/adgykun/astudio-daily/actions/runs/52615263819",
+      "approx": false
+    },
+    {
       "day": "2026-12-30",
       "at": "2026-12-30T00:36:27+08:00",
       "platform": "天工",
@@ -1334,6 +1358,18 @@
       "run": null,
       "approx": false,
       "daily": true
+    },
+    {
+      "at": "2026-12-29T16:27:16+08:00",
+      "day": "2026-12-29",
+      "platform": "讯飞 AStudio",
+      "repo": "astudio-daily",
+      "desc": "每日登录积分（活动积分池）",
+      "amount": 100,
+      "expire": "2027-01-29T16:26:30+08:00",
+      "balance": "活动积分 100 · 通用积分 0",
+      "run": "https://github.com/adgykun/astudio-daily/actions/runs/52481583889",
+      "approx": true
     },
     {
       "at": "2026-12-29T05:13:08+08:00",
