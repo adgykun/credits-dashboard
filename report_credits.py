@@ -42,6 +42,8 @@ def fmt_ts(value):
         return str(value)[:25] or None
     if v > 1e11:  # 毫秒
         v /= 1000.0
+    if v < 1e9:  # 2001 年之前，视为无效占位值（部分平台 expireDate 会混此类脏数据）
+        return None
     return datetime.datetime.fromtimestamp(v, BJ).isoformat(timespec="seconds")
 
 
