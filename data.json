@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-31T10:39:08+08:00",
+  "snapshot": "2026-12-31T10:39:27+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -46,8 +46,8 @@
       "visibility": "auto",
       "rule": "每日登录积分观测，活动积分 31 天有效；客户端显示的活动积分到期时间即当前批次最晚到期日",
       "source": "Actions 签到时回读 points/balance → activityNextExpireTime",
-      "lastCheckin": "2026-12-31T09:53",
-      "reportedAt": "2026-12-31T09:53:31+08:00"
+      "lastCheckin": "2026-12-31T10:39",
+      "reportedAt": "2026-12-31T10:39:27+08:00"
     },
     {
       "name": "百度搭子 DuMate",
@@ -949,6 +949,24 @@
         "limit": 50,
         "used": 0.0,
         "remaining": 50.0
+      }
+    ],
+    "astudio-daily": [
+      {
+        "desc": "活动积分",
+        "day": "",
+        "expire": "2027-01-29T16:26",
+        "limit": 300.0,
+        "used": 0,
+        "remaining": 300.0
+      },
+      {
+        "desc": "通用积分",
+        "day": "",
+        "expire": "",
+        "limit": 0.0,
+        "used": 0,
+        "remaining": 0.0
       }
     ]
   }
