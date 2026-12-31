@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-31T13:17:29+08:00",
+  "snapshot": "2026-12-31T12:17:11+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -72,8 +72,8 @@
       "visibility": "auto",
       "rule": "网页端每日登录积分次日北京时间 0 点失效；签到时通过幂等接口 daily_login_score 回读 until",
       "source": "每日登录积分次日北京时间 0 点失效（规则推算）",
-      "lastCheckin": "2026-12-31T13:17",
-      "reportedAt": "2026-12-31T13:17:29+08:00"
+      "lastCheckin": "2026-12-31T10:39",
+      "reportedAt": "2026-12-31T10:39:48+08:00"
     },
     {
       "name": "WorkBuddy 国内版",
@@ -2623,5 +2623,42 @@
       "promoText": "12月31日–1月14日，每日赠送免费额度，订阅用户享更高配额。"
     }
   ],
-  "wbModelsAt": "2026-12-31T12:50:08+08:00"
+  "wbModelsAt": "2026-12-31T12:50:08+08:00",
+  "wbGrowth": {
+    "days": 7,
+    "monthTotalDays": 8,
+    "nextTier": "14d",
+    "nextTierRemaining": 7,
+    "makeupCards": 1,
+    "tiers": [
+      {
+        "tier": "7d",
+        "days": 7,
+        "credit": 0,
+        "energy": 2,
+        "cards": 1,
+        "chances": 1,
+        "status": "claimed"
+      },
+      {
+        "tier": "14d",
+        "days": 14,
+        "credit": 50,
+        "energy": 3,
+        "cards": 1,
+        "chances": 1,
+        "status": "locked"
+      },
+      {
+        "tier": "28d",
+        "days": 28,
+        "credit": 150,
+        "energy": 5,
+        "cards": 1,
+        "chances": 1,
+        "status": "locked"
+      }
+    ]
+  },
+  "wbGrowthAt": "2026-12-31T13:16:00+08:00"
 }
