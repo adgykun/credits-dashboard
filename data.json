@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-31T12:17:11+08:00",
+  "snapshot": "2026-12-31T13:24:27+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -79,13 +79,13 @@
       "name": "WorkBuddy 国内版",
       "repo": "workbuddy-daily",
       "daily": "签到 +100，旅行礼物 +10",
-      "balance": "余额 1978.34 积分",
-      "expire": "2027-01-07T03:59:27+08:00",
+      "balance": "余额 1972.7 积分",
+      "expire": "2027-01-07T13:09:34+08:00",
       "visibility": "auto",
       "rule": "逐笔资源包到期各异：体验版按「当月有效、不结转」以 CycleEndTime 为主口径，其余按 DeductionEndTime 扣费截止；签到时复用 KV 中的 OAuth Bearer token 自动回读",
       "source": "签到时回读 get-user-resource → DeductionEndTime / CycleEndTime（Bearer）",
-      "lastCheckin": "2026-12-31T10:29",
-      "reportedAt": "2026-12-31T10:29:22+08:00"
+      "lastCheckin": "2026-12-31T13:24",
+      "reportedAt": "2026-12-31T13:24:27+08:00"
     }
   ],
   "traePacks": [
@@ -206,10 +206,10 @@
     {
       "desc": "Buddy AI个人国内运营裂变包",
       "day": "2026-12-31",
-      "expire": "2027-01-07T03:59",
+      "expire": "2027-01-07T13:09",
       "limit": 10.0,
-      "used": 0.0,
-      "remaining": 10.0
+      "used": 5.64,
+      "remaining": 4.36
     },
     {
       "desc": "Buddy AI个人国内运营裂变包",
@@ -1003,10 +1003,10 @@
       {
         "desc": "Buddy AI个人国内运营裂变包",
         "day": "2026-12-31",
-        "expire": "2027-01-07T03:59",
+        "expire": "2027-01-07T13:09",
         "limit": 10.0,
-        "used": 0.0,
-        "remaining": 10.0
+        "used": 5.64,
+        "remaining": 4.36
       },
       {
         "desc": "Buddy AI个人国内运营裂变包",
@@ -1149,6 +1149,18 @@
     ]
   },
   "claims": [
+    {
+      "at": "2026-12-31T13:24:27+08:00",
+      "day": "2026-12-31",
+      "platform": "WorkBuddy 国内版",
+      "repo": "workbuddy-daily",
+      "desc": "Buddy AI个人国内运营裂变包",
+      "amount": 10.0,
+      "expire": "2027-01-07T13:09",
+      "balance": "余额 1972.7 积分",
+      "run": "https://github.com/adgykun/workbuddy-daily/actions/runs/52908226762",
+      "daily": null
+    },
     {
       "day": "2026-12-31",
       "at": "2026-12-31T10:39:48+08:00",
@@ -2623,7 +2635,7 @@
       "promoText": "12月31日–1月14日，每日赠送免费额度，订阅用户享更高配额。"
     }
   ],
-  "wbModelsAt": "2026-12-31T13:20:46+08:00",
+  "wbModelsAt": "2026-12-31T13:24:27+08:00",
   "wbGrowth": {
     "days": 7,
     "monthTotalDays": 8,
