@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-31T10:27:34+08:00",
+  "snapshot": "2026-12-31T10:29:22+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -82,8 +82,8 @@
       "visibility": "auto",
       "rule": "官方：积分按月发放、当月有效不结转；赠送部分自到账日起 1 个月内有效。逐笔接口 /billing/meter/get-user-resource（无 /v2）返回 DeductionEndTime 毫秒到期时间戳",
       "source": "签到时回读 get-user-resource → DeductionEndTime / CycleEndTime（Bearer）",
-      "lastCheckin": "2026-12-31T10:27",
-      "reportedAt": "2026-12-31T10:27:34+08:00"
+      "lastCheckin": "2026-12-31T10:29",
+      "reportedAt": "2026-12-31T10:29:22+08:00"
     }
   ],
   "traePacks": [
@@ -190,6 +190,152 @@
       "limit": 50,
       "used": 0.0,
       "remaining": 50.0
+    }
+  ],
+  "wbPacks": [
+    {
+      "desc": "Buddy AI个人体验版",
+      "day": "2026-12-01",
+      "expire": "2026-12-31T23:59",
+      "limit": 500.0,
+      "used": 500.0,
+      "remaining": 0.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2026-12-31",
+      "expire": "2027-01-07T03:59",
+      "limit": 10.0,
+      "used": 0.0,
+      "remaining": 10.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2026-12-19",
+      "expire": "2027-01-19T00:00",
+      "limit": 100.0,
+      "used": 60.28,
+      "remaining": 39.72
+    },
+    {
+      "desc": "Buddy AI个人拉新权益包",
+      "day": "2026-10-19",
+      "expire": "2027-01-19T10:12",
+      "limit": 1000.0,
+      "used": 367.38,
+      "remaining": 632.62
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2026-12-20",
+      "expire": "2027-01-20T00:00",
+      "limit": 100.0,
+      "used": 0.0,
+      "remaining": 100.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2026-12-21",
+      "expire": "2027-01-21T00:00",
+      "limit": 100.0,
+      "used": 0.0,
+      "remaining": 100.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2026-12-22",
+      "expire": "2027-01-22T00:00",
+      "limit": 100.0,
+      "used": 0.0,
+      "remaining": 100.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2026-12-23",
+      "expire": "2027-01-23T00:00",
+      "limit": 100.0,
+      "used": 0.0,
+      "remaining": 100.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2026-12-24",
+      "expire": "2027-01-24T00:00",
+      "limit": 100.0,
+      "used": 0.0,
+      "remaining": 100.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2026-12-25",
+      "expire": "2027-01-25T03:20",
+      "limit": 100.0,
+      "used": 0.0,
+      "remaining": 100.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2026-12-26",
+      "expire": "2027-01-26T03:08",
+      "limit": 100.0,
+      "used": 0.0,
+      "remaining": 100.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2026-12-27",
+      "expire": "2027-01-27T01:54",
+      "limit": 100.0,
+      "used": 0.0,
+      "remaining": 100.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2026-12-28",
+      "expire": "2027-01-28T02:18",
+      "limit": 100.0,
+      "used": 0.0,
+      "remaining": 100.0
+    },
+    {
+      "desc": "Buddy AI个人拉新权益包",
+      "day": "2026-12-28",
+      "expire": "2027-01-28T09:51",
+      "limit": 8.0,
+      "used": 0.0,
+      "remaining": 8.0
+    },
+    {
+      "desc": "Buddy AI个人拉新权益包",
+      "day": "2026-12-28",
+      "expire": "2027-01-28T09:52",
+      "limit": 88.0,
+      "used": 0.0,
+      "remaining": 88.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2026-12-29",
+      "expire": "2027-01-29T07:07",
+      "limit": 100.0,
+      "used": 0.0,
+      "remaining": 100.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2026-12-30",
+      "expire": "2027-01-30T04:34",
+      "limit": 100.0,
+      "used": 0.0,
+      "remaining": 100.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2026-12-31",
+      "expire": "2027-01-31T03:59",
+      "limit": 100.0,
+      "used": 0.0,
+      "remaining": 100.0
     }
   ]
 }
