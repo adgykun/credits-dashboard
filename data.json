@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-31T09:45:18+08:00",
+  "snapshot": "2026-12-31T09:45:25+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -70,8 +70,8 @@
       "visibility": "manual",
       "rule": "网页端签到响应 until 为次日北京时间 0 点（当日有效）；AutoClaw 流水接口 ledgers_std 每笔带 wallet_expires_at（Unix 秒），credit/debit/expire 净额可算逐批剩余",
       "source": "/chatglm/member-api/member/score_record 与 /agent-assetmgr/api/v1/ledgers_std → wallet_expires_at（见到期接口清单）",
-      "lastCheckin": "2026-12-31 09:17",
-      "reportedAt": "2026-12-31 09:30:00+08:00"
+      "lastCheckin": "2026-12-31T09:45",
+      "reportedAt": "2026-12-31T09:45:25+08:00"
     },
     {
       "name": "WorkBuddy 国内版",
