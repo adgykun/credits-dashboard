@@ -18,6 +18,7 @@ import os
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 # 本脚本由各签到仓库下载到 /tmp 执行，需把仓库检出目录加入模块搜索路径
@@ -220,13 +221,131 @@ def collect_chatglm():
     }
 
 
+def _wb_kv_get(path):
+    url = "https://api.cloudflare.com/client/v4/accounts/%s/storage/kv/namespaces/%s/%s" % (
+        os.environ["CF_ACCOUNT_ID"], os.environ["CHECKIN_KV_ID"], path
+    )
+    req = urllib.request.Request(url, headers={
+        "Authorization": "Bearer " + os.environ["CF_API_TOKEN"],
+        "Accept": "application/json",
+    })
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read().decode())
+
+
+def _wb_parse_expire(val):
+    """WorkBuddy 到期字段可能是毫秒时间戳、YYYY-MM-DD HH:mm:ss 或 ISO 字符串。"""
+    if val in (None, "", 0, "0"):
+        return None
+    if isinstance(val, (int, float)) or str(val).isdigit():
+        return fmt_ts(val)
+    s = str(val).strip().replace(" ", "T")
+    try:
+        dt = datetime.datetime.fromisoformat(s)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=BJ)
+        return dt.astimezone(BJ).isoformat(timespec="seconds")
+    except ValueError:
+        return None
+
+
 def collect_workbuddy():
-    # 现有凭据为 copilot.tencent.com OAuth token；网页端 get-user-resource 需网页 Cookie，
-    # 暂不猜测，保留已有到期信息，仅刷新上报时间与签到时间。
+    """复用 KV 中的 copilot.tencent.com OAuth Bearer token 直接查 get-user-resource。
+
+    鉴权走 Authorization: Bearer（不是网页 Cookie），与 magpie-codebuddy 等客户端一致。
+    响应路径 data.Response.Data.Accounts[]，每包到期优先 DeductionEndTime（毫秒），
+    体验版（CapacityType=4）以 CycleEndTime 为主口径（当月有效不结转）。
+    """
+    kv = _wb_kv_get("keys?prefix=v1:acct:workbuddy:")
+    keys = [k["name"] for k in (kv.get("result") or [])]
+    print("[debug workbuddy] kv keys:", len(keys))
+    if not keys:
+        return {"expire": None, "balance": None, "source": "KV 中无 WorkBuddy 账号"}
+
+    rec = json.loads(_wb_kv_get("values/" + urllib.parse.quote(keys[0], safe=""))["result"])
+    uid = keys[0].rsplit(":", 1)[-1]
+    cred = rec.get("cred") or {}
+    raw = cred.get("accessToken") or ""
+    if isinstance(raw, str) and raw.strip().startswith("{"):
+        obj = json.loads(raw)
+        token = (obj.get("accessToken") or obj.get("token") or "").strip()
+    else:
+        token = raw.strip()
+    if not token.startswith("eyJ"):
+        raise RuntimeError("KV 中 accessToken 不可用（加密或缺失）")
+
+    endpoints = [
+        "https://www.workbuddy.cn/billing/meter/get-user-resource",
+        "https://copilot.tencent.com/billing/meter/get-user-resource",
+        "https://copilot.tencent.com/v2/billing/meter/get-user-resource",
+    ]
+    headers = {
+        "Authorization": "Bearer " + token,
+        "X-User-Id": uid,
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "WorkBuddy",
+    }
+    payload = None
+    used_ep = None
+    for ep in endpoints:
+        try:
+            req = urllib.request.Request(ep, data=b"{}", method="POST", headers=headers)
+            with urllib.request.urlopen(req, timeout=20) as r:
+                body = json.loads(r.read().decode())
+            if body.get("code") == 0 and isinstance(body.get("data"), dict):
+                payload = body
+                used_ep = ep
+                break
+            print("[debug workbuddy]", ep, "code=", body.get("code"), "msg=", str(body.get("data"))[:100])
+        except Exception as e:
+            print("[debug workbuddy]", ep, "err:", str(e)[:100])
+    if payload is None:
+        raise RuntimeError("get-user-resource 所有端点均未返回有效数据")
+
+    inner = (((payload.get("data") or {}).get("Response") or {}).get("Data") or {})
+    accounts = inner.get("Accounts")
+    if not isinstance(accounts, list):
+        print("[debug workbuddy] data keys:", list(inner.keys())[:20])
+        raise RuntimeError("响应中缺少 data.Response.Data.Accounts")
+    print("[debug workbuddy] endpoint:", used_ep, "packs:", len(accounts))
+
+    now = datetime.datetime.now(BJ).timestamp()
+    total = 0.0
+    cands = []
+    for a in accounts:
+        if not isinstance(a, dict):
+            continue
+        status = str(a.get("Status", "0"))
+        remain = a.get("CycleCapacityRemainPrecise")
+        if remain is None:
+            remain = a.get("CycleCapacityRemain") or 0
+        try:
+            remain = float(remain)
+        except (TypeError, ValueError):
+            remain = 0.0
+        ded = _wb_parse_expire(a.get("DeductionEndTime"))
+        cyc = _wb_parse_expire(a.get("CycleEndTime"))
+        exp = _wb_parse_expire(a.get("ExpiredTime"))
+        # 体验版（CapacityType=4）按当月有效、不结转，取 CycleEndTime 与 DeductionEndTime 中较早者
+        cap_type = str(a.get("CapacityType", ""))
+        if cap_type == "4" and cyc:
+            eff = min([x for x in (cyc, ded) if x]) if ded else cyc
+        else:
+            eff = ded or cyc or exp
+        expired = status in ("2", "3") or (exp and datetime.datetime.fromisoformat(exp).timestamp() < now)
+        if eff and datetime.datetime.fromisoformat(eff).timestamp() < now:
+            expired = True
+        if expired:
+            continue
+        total += remain
+        if eff and remain > 0:
+            cands.append((eff, a.get("PackageName") or a.get("SubProductName") or a.get("PackageCode") or "?", round(remain, 2)))
+    cands.sort()
     return {
-        "expire": None,
-        "balance": None,
-        "source": "www.workbuddy.cn/billing/meter/get-user-resource → DeductionEndTime（待补网页 Cookie）",
+        "expire": cands[0][0] if cands else None,
+        "balance": "余额 %s 积分" % round(total, 2),
+        "source": "签到时回读 get-user-resource → DeductionEndTime / CycleEndTime（Bearer）",
     }
 
 
