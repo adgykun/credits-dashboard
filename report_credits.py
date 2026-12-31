@@ -378,19 +378,13 @@ def _wb_parse_expire(val):
         return None
 
 
-def collect_workbuddy():
-    """复用 KV 中的 copilot.tencent.com OAuth Bearer token 直接查 get-user-resource。
-
-    鉴权走 Authorization: Bearer（不是网页 Cookie），与 magpie-codebuddy 等客户端一致。
-    响应路径 data.Response.Data.Accounts[]，每包到期优先 DeductionEndTime（毫秒），
-    体验版（CapacityType=4）以 CycleEndTime 为主口径（当月有效不结转）。
-    """
+def _wb_credentials():
+    """从 Cloudflare KV 取 WorkBuddy 的 OAuth Bearer token 与 uid。"""
     kv = _wb_kv_get("keys?prefix=v1:acct:workbuddy:")
     keys = [k["name"] for k in (kv.get("result") or [])]
     print("[debug workbuddy] kv keys:", len(keys))
     if not keys:
-        return {"expire": None, "balance": None, "source": "KV 中无 WorkBuddy 账号"}
-
+        return None, None
     rec = json.loads(_wb_kv_get("values/" + urllib.parse.quote(keys[0], safe=""), as_json=False))
     uid = keys[0].rsplit(":", 1)[-1]
     cred = rec.get("cred") or {}
@@ -402,6 +396,146 @@ def collect_workbuddy():
         token = raw.strip()
     if not token.startswith("eyJ"):
         raise RuntimeError("KV 中 accessToken 不可用（加密或缺失）")
+    return token, uid
+
+
+def _wb_models_headers(token, uid):
+    return {
+        "Authorization": "Bearer " + token,
+        "X-User-Id": uid,
+        "X-Product": "SaaS",
+        "X-Device-Id": uid,
+        "X-Client-Version": "5.8.3",
+        "X-Platform": "win32",
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "WorkBuddy/5.8.3 WorkBuddy/5.8.3 CLI/2.161.0",
+    }
+
+
+def _wb_fetch_models(token, uid):
+    """抓取 WorkBuddy 限免模型的每日免费额度。
+
+    目录 GET /v2/enterprises/personal/models 的
+    productFeaturesConfig.ModelRateLimitCap.lines[] 给出免费额度行
+    （freeId / paidId / displayName）；进度 POST /v2/chat/rate-limit/progress
+    返回每个 freeId 的 percent（已用百分比）、status 与 reset_at（秒）。
+    status=exhausted / pending_auth 视为当日额度耗尽，authorized 缺 percent 视为满额。
+    """
+    headers = _wb_models_headers(token, uid)
+    req = urllib.request.Request(
+        "https://www.workbuddy.cn/v2/enterprises/personal/models", headers=headers
+    )
+    with urllib.request.urlopen(req, timeout=20) as r:
+        cat = json.loads(r.read().decode())
+    if cat.get("code") != 0:
+        raise RuntimeError("models 目录返回 code=%s" % cat.get("code"))
+    data = cat.get("data") or {}
+    pfc = data.get("productFeaturesConfig") or {}
+    cap = pfc.get("ModelRateLimitCap") or pfc.get("modelRateLimitCap") or {}
+    lines = [x for x in (cap.get("lines") or []) if isinstance(x, dict) and x.get("freeId")]
+    if not lines:
+        raise RuntimeError("模型目录缺少 ModelRateLimitCap.lines")
+
+    promos = {}
+    for pr in data.get("modelPromotions") or []:
+        if not isinstance(pr, dict) or pr.get("enabled") is False:
+            continue
+        sched = pr.get("schedule") or {}
+        hover = pr.get("hover") or {}
+        info = {
+            "text": hover.get("textZh") or "",
+            "from": sched.get("validFrom") or "",
+            "until": sched.get("validUntil") or "",
+        }
+        for mid in pr.get("modelIds") or []:
+            promos[str(mid)] = info
+
+    ids = [str(x["freeId"]) for x in lines]
+    body = json.dumps({"models": ids}).encode()
+    preq = urllib.request.Request(
+        "https://www.workbuddy.cn/v2/chat/rate-limit/progress",
+        data=body, method="POST", headers=headers,
+    )
+    with urllib.request.urlopen(preq, timeout=20) as r:
+        prog = json.loads(r.read().decode())
+    if prog.get("code") != 0:
+        raise RuntimeError("rate-limit/progress 返回 code=%s" % prog.get("code"))
+    recs = {str(x.get("model")): x for x in ((prog.get("data") or {}).get("models") or [])
+            if isinstance(x, dict) and x.get("model")}
+
+    out = []
+    for ln in lines:
+        mid = str(ln["freeId"])
+        rec = recs.get(mid) or {}
+        status = str(rec.get("status") or "")
+        pct = rec.get("percent")
+        try:
+            used = max(0, min(100, int(float(pct))))
+        except (TypeError, ValueError):
+            used = None
+        if status in ("exhausted", "pending_auth"):
+            remain = 0
+            if used is None or used < 100:
+                used = 100
+        elif used is None:
+            remain = 100 if status == "authorized" else None
+            used = 0 if remain is not None else None
+        else:
+            remain = 100 - used
+        reset_at = rec.get("reset_at", rec.get("resetAt"))
+        reset_iso = None
+        try:
+            if reset_at is not None and float(reset_at) > 0:
+                reset_iso = datetime.datetime.fromtimestamp(
+                    float(reset_at), BJ
+                ).isoformat(timespec="seconds")
+        except (TypeError, ValueError, OverflowError):
+            reset_iso = None
+        promo = promos.get(mid) or promos.get(str(ln.get("paidId") or "")) or {}
+        # 活动 validUntil 是次日 0 点，减 1 秒取最后一天作为「限免至」
+        promo_until = ""
+        until_raw = promo.get("until") or ""
+        if until_raw:
+            try:
+                until_dt = datetime.datetime.fromisoformat(until_raw.replace("Z", "+00:00"))
+                promo_until = (until_dt - datetime.timedelta(seconds=1)).astimezone(BJ).date().isoformat()
+            except ValueError:
+                promo_until = until_raw[:10]
+        out.append({
+            "id": mid,
+            "paidId": ln.get("paidId") or "",
+            "name": ln.get("displayName") or mid,
+            "usedPercent": used,
+            "remainPercent": remain,
+            "status": status or ("normal" if used is not None else "unknown"),
+            "resetAt": reset_iso,
+            "promoUntil": promo_until,
+            "promoText": promo.get("text") or "",
+        })
+    out.sort(key=lambda x: (x["remainPercent"] is None, x["remainPercent"] if x["remainPercent"] is not None else 999))
+    return out
+
+
+def collect_wb_models():
+    token, uid = _wb_credentials()
+    if not token:
+        return {"models": None, "source": "KV 中无 WorkBuddy 账号"}
+    models = _wb_fetch_models(token, uid)
+    print("[debug workbuddy] models:", [(m["name"], m["usedPercent"], m["status"]) for m in models])
+    return {"models": models}
+
+
+def collect_workbuddy():
+    """复用 KV 中的 copilot.tencent.com OAuth Bearer token 直接查 get-user-resource。
+
+    鉴权走 Authorization: Bearer（不是网页 Cookie），与 magpie-codebuddy 等客户端一致。
+    响应路径 data.Response.Data.Accounts[]，每包到期优先 DeductionEndTime（毫秒），
+    体验版（CapacityType=4）以 CycleEndTime 为主口径（当月有效不结转）。
+    """
+    token, uid = _wb_credentials()
+    if not token:
+        return {"expire": None, "balance": None, "source": "KV 中无 WorkBuddy 账号"}
 
     endpoints = [
         "https://www.workbuddy.cn/billing/meter/get-user-resource",
@@ -486,12 +620,18 @@ def collect_workbuddy():
     cands.sort()
     packs.sort(key=lambda x: x["expire"] or "9999")
     print("[debug workbuddy] earliest:", cands[:5])
-    return {
+    out = {
         "expire": cands[0][0] if cands else None,
         "balance": "余额 %s 积分" % round(total, 2),
         "packs": packs,
         "source": "签到时回读 get-user-resource → DeductionEndTime / CycleEndTime（Bearer）",
     }
+    try:
+        out["models"] = _wb_fetch_models(token, uid)
+        print("[debug workbuddy] models:", [(m["name"], m["usedPercent"], m["status"]) for m in out["models"]])
+    except Exception as exc:
+        print("[debug workbuddy] 限免模型额度抓取失败（不影响积分）:", str(exc)[:150])
+    return out
 
 
 COLLECTORS = {
@@ -651,6 +791,10 @@ def merge(token, platform, updates):
                             auto_exp = earliest_live_pack(v)
                             if auto_exp:
                                 target["expire"] = norm_expire(auto_exp)
+                elif k == "models":
+                    if v:
+                        data["wbModels"] = v
+                        data["wbModelsAt"] = ts
                 elif v not in (None, "", []):
                     target[k] = v
             target["reportedAt"] = ts
@@ -690,15 +834,57 @@ def merge(token, platform, updates):
     return False
 
 
+def merge_wb_models(token, models):
+    """只更新 WorkBuddy 限免模型额度，不动签到字段。"""
+    ts = now_bj()
+    for attempt in range(6):
+        try:
+            f = gh_request(API, token)
+            data = json.loads(base64.b64decode(f["content"]).decode("utf-8"))
+            data["wbModels"] = models
+            data["wbModelsAt"] = ts
+            gh_request(API, token, "PUT", {
+                "message": "chore: update WorkBuddy free model quotas (%s)" % ts[:16],
+                "sha": f["sha"],
+                "content": base64.b64encode(
+                    json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
+                ).decode(),
+            })
+            return True
+        except urllib.error.HTTPError as e:
+            if e.code == 409 and attempt < 5:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise
+    return False
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--platform", required=True, choices=sorted(COLLECTORS))
+    ap.add_argument("--platform", choices=sorted(COLLECTORS))
+    ap.add_argument("--models-only", action="store_true",
+                    help="只抓 WorkBuddy 限免模型每日免费额度")
     ap.add_argument("--token", default=os.environ.get("CREDITS_DASHBOARD_TOKEN", ""))
     args = ap.parse_args()
 
     if not args.token:
         print("[report] 未配置 CREDITS_DASHBOARD_TOKEN，跳过上报")
         return 0
+    if args.models_only:
+        try:
+            updates = collect_wb_models()
+            models = updates.get("models")
+            ok = merge_wb_models(args.token, models) if models else False
+            print("[report] wbModels 上报%s: %s" % (
+                "成功" if ok else "跳过",
+                [(m["name"], m["usedPercent"], m["remainPercent"], m["status"]) for m in (models or [])],
+            ))
+        except Exception as exc:
+            print("[report] wbModels 失败（不影响签到）: %s" % str(exc)[:200])
+        return 0
+    if not args.platform:
+        print("[report] 缺少 --platform")
+        return 2
     try:
         updates = COLLECTORS[args.platform]()
     except Exception as exc:  # 采集失败绝不影响签到主流程
