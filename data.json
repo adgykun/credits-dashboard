@@ -1,5 +1,5 @@
 {
-  "snapshot": "2027-01-01T04:56:39+08:00",
+  "snapshot": "2027-01-01T04:56:42+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -39,13 +39,13 @@
       "name": "TRAE",
       "repo": "trae-daily",
       "daily": "+50 / 天",
-      "balance": "499.26 积分",
+      "balance": "1049.26 积分",
       "expire": "2027-01-10T13:24:00+08:00",
       "visibility": "auto",
       "rule": "每日签到积分 31 个自然日有效；每月登录赠送 500 积分当前自然月有效（12 月这 500 已优先扣完）。按「最短有效期优先」消耗",
       "source": "积分包接口逐笔到期日（签到时自动回读）",
-      "lastCheckin": "2026-12-31T22:41",
-      "reportedAt": "2026-12-31T22:41:16+08:00"
+      "lastCheckin": "2027-01-01T04:56",
+      "reportedAt": "2027-01-01T04:56:42+08:00"
     },
     {
       "name": "讯飞 AStudio",
@@ -97,14 +97,6 @@
     }
   ],
   "traePacks": [
-    {
-      "desc": "每月登录赠送",
-      "day": "2026-12-01",
-      "expire": "2026-12-31T23:59",
-      "limit": 500,
-      "used": 500.0,
-      "remaining": 0.0
-    },
     {
       "desc": "签到奖励",
       "day": "2026-12-01",
@@ -197,6 +189,22 @@
       "desc": "签到奖励",
       "day": "2026-12-31",
       "expire": "2027-01-31T04:48",
+      "limit": 50,
+      "used": 0.0,
+      "remaining": 50.0
+    },
+    {
+      "desc": "每月登录赠送",
+      "day": "2027-01-01",
+      "expire": "2027-01-31T23:59",
+      "limit": 500,
+      "used": 0.0,
+      "remaining": 500.0
+    },
+    {
+      "desc": "签到奖励",
+      "day": "2027-01-01",
+      "expire": "2027-02-01T04:56",
       "limit": 50,
       "used": 0.0,
       "remaining": 50.0
@@ -881,14 +889,6 @@
     ],
     "trae-daily": [
       {
-        "desc": "每月登录赠送",
-        "day": "2026-12-01",
-        "expire": "2026-12-31T23:59",
-        "limit": 500,
-        "used": 500.0,
-        "remaining": 0.0
-      },
-      {
         "desc": "签到奖励",
         "day": "2026-12-01",
         "expire": "2027-01-01T14:14",
@@ -980,6 +980,22 @@
         "desc": "签到奖励",
         "day": "2026-12-31",
         "expire": "2027-01-31T04:48",
+        "limit": 50,
+        "used": 0.0,
+        "remaining": 50.0
+      },
+      {
+        "desc": "每月登录赠送",
+        "day": "2027-01-01",
+        "expire": "2027-01-31T23:59",
+        "limit": 500,
+        "used": 0.0,
+        "remaining": 500.0
+      },
+      {
+        "desc": "签到奖励",
+        "day": "2027-01-01",
+        "expire": "2027-02-01T04:56",
         "limit": 50,
         "used": 0.0,
         "remaining": 50.0
@@ -1186,6 +1202,30 @@
     ]
   },
   "claims": [
+    {
+      "at": "2027-01-01T04:56:42+08:00",
+      "day": "2027-01-01",
+      "platform": "TRAE",
+      "repo": "trae-daily",
+      "desc": "每月登录赠送",
+      "amount": 500.0,
+      "expire": "2027-01-31T23:59",
+      "balance": "1049.26 积分",
+      "run": "https://github.com/adgykun/trae-daily/actions/runs/53036997043",
+      "daily": null
+    },
+    {
+      "at": "2027-01-01T04:56:42+08:00",
+      "day": "2027-01-01",
+      "platform": "TRAE",
+      "repo": "trae-daily",
+      "desc": "签到奖励",
+      "amount": 50.0,
+      "expire": "2027-02-01T04:56",
+      "balance": "1049.26 积分",
+      "run": "https://github.com/adgykun/trae-daily/actions/runs/53036997043",
+      "daily": null
+    },
     {
       "at": "2027-01-01T04:56:39+08:00",
       "day": "2027-01-01",
