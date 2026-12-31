@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-31T09:48:14+08:00",
+  "snapshot": "2026-12-31T09:53:18+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -29,13 +29,13 @@
       "name": "TRAE",
       "repo": "trae-daily",
       "daily": "+50 / 天",
-      "balance": "499.26 积分（13 笔签到包共 1150，已用 650.736）",
-      "expire": "2027-01-10 13:24:00+08:00",
+      "balance": "499.26 积分",
+      "expire": "2027-01-10T13:24:00+08:00",
       "visibility": "auto",
       "rule": "每日签到积分 31 个自然日有效；每月登录赠送 500 积分当前自然月有效（12 月这 500 已优先扣完）。按「最短有效期优先」消耗",
-      "source": "积分包接口逐笔到期日，见下方明细",
-      "lastCheckin": "2026-12-31T09:47",
-      "reportedAt": "2026-12-31T09:47:36+08:00"
+      "source": "积分包接口逐笔到期日（签到时自动回读）",
+      "lastCheckin": "2026-12-31T09:53",
+      "reportedAt": "2026-12-31T09:53:18+08:00"
     },
     {
       "name": "讯飞 AStudio",
@@ -88,65 +88,57 @@
   ],
   "traePacks": [
     {
-      "desc": "签到奖励",
-      "day": "2026-11-30",
-      "expire": "2026-12-31 09:41",
-      "limit": 100,
-      "used": 100,
-      "remaining": 0
-    },
-    {
       "desc": "每月登录赠送",
       "day": "2026-12-01",
-      "expire": "2026-12-31 23:59",
+      "expire": "2026-12-31T23:59",
       "limit": 500,
-      "used": 500,
-      "remaining": 0
+      "used": 500.0,
+      "remaining": 0.0
     },
     {
       "desc": "签到奖励",
       "day": "2026-12-01",
-      "expire": "2027-01-01 14:14",
+      "expire": "2027-01-01T14:14",
       "limit": 100,
-      "used": 100,
-      "remaining": 0
+      "used": 100.0,
+      "remaining": 0.0
     },
     {
       "desc": "签到奖励",
       "day": "2026-12-02",
-      "expire": "2027-01-02 14:12",
+      "expire": "2027-01-02T14:12",
       "limit": 100,
-      "used": 100,
-      "remaining": 0
+      "used": 100.0,
+      "remaining": 0.0
     },
     {
       "desc": "签到奖励",
       "day": "2026-12-03",
-      "expire": "2027-01-03 14:50",
+      "expire": "2027-01-03T14:50",
       "limit": 100,
-      "used": 100,
-      "remaining": 0
+      "used": 100.0,
+      "remaining": 0.0
     },
     {
       "desc": "签到奖励",
       "day": "2026-12-04",
-      "expire": "2027-01-04 12:28",
+      "expire": "2027-01-04T12:28",
       "limit": 100,
-      "used": 100,
-      "remaining": 0
+      "used": 100.0,
+      "remaining": 0.0
     },
     {
       "desc": "签到奖励",
       "day": "2026-12-05",
-      "expire": "2027-01-05 13:05",
+      "expire": "2027-01-05T13:05",
       "limit": 100,
-      "used": 100,
-      "remaining": 0
+      "used": 100.0,
+      "remaining": 0.0
     },
     {
       "desc": "签到奖励",
       "day": "2026-12-10",
-      "expire": "2027-01-10 13:24",
+      "expire": "2027-01-10T13:24",
       "limit": 100,
       "used": 50.736,
       "remaining": 49.264
@@ -154,50 +146,50 @@
     {
       "desc": "签到奖励",
       "day": "2026-12-11",
-      "expire": "2027-01-11 14:09",
+      "expire": "2027-01-11T14:09",
       "limit": 100,
-      "used": 0,
-      "remaining": 100
+      "used": 0.0,
+      "remaining": 100.0
     },
     {
       "desc": "签到奖励",
       "day": "2026-12-12",
-      "expire": "2027-01-12 17:37",
+      "expire": "2027-01-12T17:37",
       "limit": 100,
-      "used": 0,
-      "remaining": 100
+      "used": 0.0,
+      "remaining": 100.0
     },
     {
       "desc": "签到奖励",
       "day": "2026-12-13",
-      "expire": "2027-01-13 12:22",
+      "expire": "2027-01-13T12:22",
       "limit": 100,
-      "used": 0,
-      "remaining": 100
+      "used": 0.0,
+      "remaining": 100.0
     },
     {
       "desc": "签到奖励",
       "day": "2026-12-15",
-      "expire": "2027-01-15 16:10",
+      "expire": "2027-01-15T16:10",
       "limit": 50,
-      "used": 0,
-      "remaining": 50
+      "used": 0.0,
+      "remaining": 50.0
     },
     {
       "desc": "签到奖励",
       "day": "2026-12-30",
-      "expire": "2027-01-30 08:39",
+      "expire": "2027-01-30T08:39",
       "limit": 50,
-      "used": 0,
-      "remaining": 50
+      "used": 0.0,
+      "remaining": 50.0
     },
     {
       "desc": "签到奖励",
       "day": "2026-12-31",
-      "expire": "2027-01-31 04:48",
+      "expire": "2027-01-31T04:48",
       "limit": 50,
-      "used": 0,
-      "remaining": 50
+      "used": 0.0,
+      "remaining": 50.0
     }
   ]
 }
