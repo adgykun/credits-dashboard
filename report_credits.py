@@ -205,7 +205,7 @@ def collect_astudio():
     ]
     return {
         "expire": bal.activity_next_expire,
-        "balance": "通用积分 %s · 活动积分 %s" % (bal.total, bal.activity),
+        "balance": "活动积分 %s · 通用积分 %s" % (bal.activity, general),
         "packs": packs,
         "source": "Actions 签到时回读 points/balance → activityNextExpireTime",
     }
@@ -474,10 +474,14 @@ def _wb_fetch_models(token, uid):
             used = max(0, min(100, int(float(pct))))
         except (TypeError, ValueError):
             used = None
-        if status in ("exhausted", "pending_auth"):
+        if status == "exhausted":
             remain = 0
             if used is None or used < 100:
                 used = 100
+        elif status == "pending_auth" and used is None:
+            # 待授权确认时接口可能暂缺 percent，保留未知状态，不再误判成已用完
+            remain = None
+            used = None
         elif used is None:
             remain = 100 if status == "authorized" else None
             used = 0 if remain is not None else None
