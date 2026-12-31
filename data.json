@@ -988,6 +988,162 @@
         "used": null,
         "remaining": null
       }
+    ],
+    "workbuddy-daily": [
+      {
+        "desc": "Buddy AI个人体验版",
+        "day": "2026-12-01",
+        "expire": "2026-12-31T23:59",
+        "limit": 500.0,
+        "used": 500.0,
+        "remaining": 0.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2026-12-31",
+        "expire": "2027-01-07T03:59",
+        "limit": 10.0,
+        "used": 0.0,
+        "remaining": 10.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2026-12-19",
+        "expire": "2027-01-19T00:00",
+        "limit": 100.0,
+        "used": 60.28,
+        "remaining": 39.72
+      },
+      {
+        "desc": "Buddy AI个人拉新权益包",
+        "day": "2026-10-19",
+        "expire": "2027-01-19T10:12",
+        "limit": 1000.0,
+        "used": 367.38,
+        "remaining": 632.62
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2026-12-20",
+        "expire": "2027-01-20T00:00",
+        "limit": 100.0,
+        "used": 0.0,
+        "remaining": 100.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2026-12-21",
+        "expire": "2027-01-21T00:00",
+        "limit": 100.0,
+        "used": 0.0,
+        "remaining": 100.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2026-12-22",
+        "expire": "2027-01-22T00:00",
+        "limit": 100.0,
+        "used": 0.0,
+        "remaining": 100.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2026-12-23",
+        "expire": "2027-01-23T00:00",
+        "limit": 100.0,
+        "used": 0.0,
+        "remaining": 100.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2026-12-24",
+        "expire": "2027-01-24T00:00",
+        "limit": 100.0,
+        "used": 0.0,
+        "remaining": 100.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2026-12-25",
+        "expire": "2027-01-25T03:20",
+        "limit": 100.0,
+        "used": 0.0,
+        "remaining": 100.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2026-12-26",
+        "expire": "2027-01-26T03:08",
+        "limit": 100.0,
+        "used": 0.0,
+        "remaining": 100.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2026-12-27",
+        "expire": "2027-01-27T01:54",
+        "limit": 100.0,
+        "used": 0.0,
+        "remaining": 100.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2026-12-28",
+        "expire": "2027-01-28T02:18",
+        "limit": 100.0,
+        "used": 0.0,
+        "remaining": 100.0
+      },
+      {
+        "desc": "Buddy AI个人拉新权益包",
+        "day": "2026-12-28",
+        "expire": "2027-01-28T09:51",
+        "limit": 8.0,
+        "used": 0.0,
+        "remaining": 8.0
+      },
+      {
+        "desc": "Buddy AI个人拉新权益包",
+        "day": "2026-12-28",
+        "expire": "2027-01-28T09:52",
+        "limit": 88.0,
+        "used": 0.0,
+        "remaining": 88.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2026-12-29",
+        "expire": "2027-01-29T07:07",
+        "limit": 100.0,
+        "used": 0.0,
+        "remaining": 100.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2026-12-30",
+        "expire": "2027-01-30T04:34",
+        "limit": 100.0,
+        "used": 0.0,
+        "remaining": 100.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2026-12-31",
+        "expire": "2027-01-31T03:59",
+        "limit": 100.0,
+        "used": 0.0,
+        "remaining": 100.0
+      }
+    ],
+    "atomgit-grow": [
+      {
+        "desc": "CodingPlan Lite-体验版权益",
+        "day": "",
+        "expire": "2027-01-02T15:20",
+        "limit": 300,
+        "used": 8,
+        "remaining": 292
+      }
     ]
   }
 }
