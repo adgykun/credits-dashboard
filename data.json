@@ -1261,6 +1261,19 @@
       "approx": false
     },
     {
+      "day": "2026-12-30",
+      "at": "2026-12-30T08:00:54+08:00",
+      "platform": "百度搭子 DuMate",
+      "repo": "dumate-daily",
+      "desc": "每日签到赠送",
+      "amount": 100,
+      "expire": "2026-12-31T00:00",
+      "balance": null,
+      "run": "https://github.com/adgykun/dumate-daily/actions/runs/52641645172",
+      "approx": true,
+      "daily": true
+    },
+    {
       "at": "2026-12-30T07:37:35+08:00",
       "day": "2026-12-30",
       "platform": "百度搭子 DuMate",
@@ -1269,7 +1282,7 @@
       "amount": 500.0,
       "expire": "2027-01-29T23:59",
       "balance": null,
-      "run": "https://github.com/adgykun/dumate-daily/actions/runs/52638353700",
+      "run": "https://github.com/adgykun/dumate-daily/actions/runs/52641645172",
       "approx": false
     },
     {
@@ -1281,8 +1294,21 @@
       "amount": 10.0,
       "expire": "2027-01-30T00:38",
       "balance": null,
-      "run": "https://github.com/adgykun/dumate-daily/actions/runs/52638353700",
+      "run": "https://github.com/adgykun/dumate-daily/actions/runs/52641645172",
       "approx": false
+    },
+    {
+      "day": "2026-12-30",
+      "at": "2026-12-30T00:36:27+08:00",
+      "platform": "天工",
+      "repo": "tiangong-daily",
+      "desc": "每日登录赠送",
+      "amount": 300,
+      "expire": "2026-12-31T00:00",
+      "balance": null,
+      "run": "https://github.com/adgykun/tiangong-daily/actions/runs/52565407511",
+      "approx": false,
+      "daily": true
     },
     {
       "at": "2026-12-30T00:29:28+08:00",
