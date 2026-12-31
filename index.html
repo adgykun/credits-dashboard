@@ -12,6 +12,9 @@
   --sub:#f0f2f8; --accent:#2f6bff; --red:#d92d20; --red-bg:#fef3f2; --red-bd:#fecdca;
   --amber:#b54708; --amber-bg:#fffaeb; --amber-bd:#fedf89; --green:#067647; --green-bg:#ecfdf3;
   --blue-bg:#eff4ff; --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.04);
+  --track:#eceef4; --bar-green:linear-gradient(90deg,#12b76a,#3ddc97);
+  --bar-high:linear-gradient(90deg,#f79009,#fbbf24); --bar-full:linear-gradient(90deg,#e5382e,#f97066);
+  --glow-a:rgba(47,107,255,.09); --glow-b:rgba(217,45,32,.06);
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -19,28 +22,43 @@
     --sub:#222738; --accent:#6b9bff; --red:#ff8578; --red-bg:#3a1e1e; --red-bd:#7a3530;
     --amber:#ffc266; --amber-bg:#3a2b16; --amber-bd:#6b4e22; --green:#6ce0a8; --green-bg:#143327;
     --blue-bg:#1b2948; --shadow:0 1px 2px rgba(0,0,0,.25),0 4px 16px rgba(0,0,0,.2);
+    --track:#2c3246; --bar-green:linear-gradient(90deg,#12b76a,#56e3a8);
+    --bar-high:linear-gradient(90deg,#f79009,#ffca62); --bar-full:linear-gradient(90deg,#f04438,#ff8a80);
+    --glow-a:rgba(107,155,255,.12); --glow-b:rgba(255,133,120,.08);
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden}
+body{margin:0;background:var(--bg);background-image:radial-gradient(680px 340px at 12% -6%,var(--glow-a),transparent 70%),radial-gradient(560px 300px at 92% 8%,var(--glow-b),transparent 70%);background-attachment:fixed;color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden}
 .wrap{max-width:1080px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom))}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-h1{margin:0;font-size:21px;letter-spacing:-.02em}
-.sub{color:var(--muted);font-size:12px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.htitle{min-width:0;flex:1}
+#refresh{width:40px;height:40px;flex:0 0 40px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center}
+#refresh:hover{transform:rotate(45deg)}
+#refresh.spin{animation:spin .65s cubic-bezier(.22,1,.36,1)}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{margin:0;font-size:21px;letter-spacing:-.02em;background:linear-gradient(120deg,var(--fg) 35%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;color:var(--green);background:var(--green-bg);border-radius:999px;padding:1px 7px}
+.tag::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 18%,transparent);animation:pulse 2.2s ease-in-out infinite}
 .actions{display:flex;gap:8px;align-items:center}
-button{font:inherit;font-size:13px;cursor:pointer;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:8px 14px;min-height:40px;touch-action:manipulation}
-button:active{transform:scale(.97)}
-button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+button{font:inherit;font-size:13px;cursor:pointer;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:8px 14px;min-height:40px;touch-action:manipulation;transition:transform .14s,border-color .18s,box-shadow .18s}
+button:hover{border-color:var(--accent);box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 14%,transparent)}
+button:active{transform:scale(.96)}
+button.active{background:linear-gradient(135deg,var(--accent),#5a8bff);border-color:transparent;color:#fff;box-shadow:0 3px 12px color-mix(in srgb,var(--accent) 30%,transparent)}
 .stale{display:none;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:var(--amber-bg);color:var(--amber);border:1px solid var(--border);font-size:13px}
 
 /* 最快到期的一笔：首屏醒目提示 */
-.hero{background:var(--red-bg);border:1px solid var(--red-bd);border-radius:14px;padding:13px 15px;margin-bottom:12px;box-shadow:var(--shadow)}
-.hero .hl{font-size:11px;font-weight:700;color:var(--red);letter-spacing:.03em}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--red-bg),var(--card) 92%);border:1px solid var(--red-bd);border-radius:16px;padding:13px 15px;margin-bottom:12px;box-shadow:var(--shadow)}
+.hero::before{content:"";position:absolute;right:-30px;top:-46px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--red) 16%,transparent),transparent 68%);pointer-events:none;animation:breathe 3.6s ease-in-out infinite}
+.hero .hl{font-size:11px;font-weight:700;color:var(--red);letter-spacing:.03em;display:flex;align-items:center;gap:6px}
+.hero .hl::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 18%,transparent);animation:pulse 1.8s ease-in-out infinite}
 .hero .ht{font-size:16px;font-weight:700;margin-top:3px;word-break:break-word}
+.hero .ht b{color:var(--red);font-variant-numeric:tabular-nums}
 .hero .hm{font-size:13px;margin-top:5px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .hero .hm b{color:var(--red);font-variant-numeric:tabular-nums}
 .hero .hs{font-size:12px;color:var(--muted);margin-top:4px}
+.tick{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
 .kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px 13px;box-shadow:var(--shadow)}
@@ -48,12 +66,15 @@ button.active{background:var(--accent);border-color:var(--accent);color:#fff}
 .kpi .l{color:var(--muted);font-size:11px;margin-top:3px;line-height:1.35}
 .kpi.urgent .n{color:var(--red)}
 .kpi.ok .n{color:var(--green)}
+.kpi{transition:transform .18s,box-shadow .18s}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.08)}
 .toolbar{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .toolbar::-webkit-scrollbar{display:none}
 .toolbar button{flex:0 0 auto;white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 15px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;min-width:0}
-.card.soon{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset,var(--shadow)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 15px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;min-width:0;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s,border-color .2s;animation:cardIn .38s ease both}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(16,24,40,.09)}
+.card.soon{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset,var(--shadow);animation:cardIn .38s ease both,breatheRed 3.2s ease-in-out infinite .4s}
 .card.mid{border-color:var(--amber)}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .name{font-size:16px;font-weight:700;line-height:1.3}
@@ -81,7 +102,9 @@ summary .shint{margin-left:auto;color:var(--muted);font-size:11px;font-weight:50
 details.packs-box>summary{padding:8px 11px;min-height:42px}
 details.packs-box>summary::before{font-size:13px}
 .pack-list{padding:0 10px 10px;display:flex;flex-direction:column;gap:7px}
-.pitem{border:1px solid var(--border);border-radius:10px;padding:9px 11px;background:var(--card);min-width:0}
+.pitem{border:1px solid var(--border);border-radius:11px;padding:10px 12px;background:var(--card);min-width:0;transition:transform .18s,border-color .18s,box-shadow .18s}
+.pitem.animate-in{animation:itemIn .36s cubic-bezier(.22,1,.36,1) both}
+.pitem:hover{transform:translateX(2px);box-shadow:0 4px 14px rgba(16,24,40,.06)}
 .pitem.soon{border-color:var(--red-bd);background:var(--red-bg)}
 .pitem.mid{border-color:var(--amber-bd);background:var(--amber-bg)}
 .pitem.spent,.pitem.expired{opacity:.62}
@@ -90,7 +113,7 @@ details.packs-box>summary::before{font-size:13px}
 .pdesc{font-size:13px;font-weight:700;word-break:break-word;min-width:0;flex:1 1 130px}
 .pf{font-size:11px;color:var(--muted);font-weight:600;background:var(--sub);border-radius:6px;padding:1px 6px}
 .badge{font-size:10px;font-weight:700;border-radius:999px;padding:2px 7px;white-space:nowrap}
-.badge.first{background:var(--red);color:#fff}
+.badge.first{background:var(--red);color:#fff;box-shadow:0 2px 8px color-mix(in srgb,var(--red) 35%,transparent)}
 .badge.soon{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd)}
 .badge.mid{background:var(--amber-bg);color:var(--amber)}
 .badge.spent{background:var(--sub);color:var(--muted)}
@@ -101,6 +124,30 @@ details.packs-box>summary::before{font-size:13px}
 .p3{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;margin-top:3px;color:var(--muted);font-variant-numeric:tabular-nums}
 .p3 b{color:var(--fg)}
 .empty{padding:10px 14px 14px;font-size:12px;color:var(--muted)}
+
+/* 逐笔消耗进度条：已用多少填多少，满格为红 */
+.bar-wrap{margin-top:8px;padding-top:7px;border-top:1px dashed var(--border)}
+.bar-meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar-meta .used{color:var(--amber);font-weight:700}
+.bar-meta b{color:var(--fg);font-weight:700}
+.bar{height:7px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:5px;position:relative}
+.bar-fill{height:100%;width:0;border-radius:999px;transition:width .75s cubic-bezier(.22,1,.36,1);position:relative;overflow:hidden}
+.bar-fill.green{background:var(--bar-green)}
+.bar-fill.high{background:var(--bar-high)}
+.bar-fill.full{background:var(--bar-full)}
+.bar-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);transform:translateX(-100%);animation:shine 2.8s ease-in-out infinite}
+.card-meter{margin:2px 0 1px;padding:9px 11px;background:var(--sub);border-radius:10px}
+.card-meter .bar-meta{font-size:11px}
+.card-meter .bar{height:6px}
+.card-meter.animate-in{animation:itemIn .34s ease both}
+
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.55}}
+@keyframes breathe{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.16)}}
+@keyframes breatheRed{0%,100%{box-shadow:0 0 0 1px var(--red) inset,var(--shadow)}50%{box-shadow:0 0 0 1px var(--red) inset,0 0 18px color-mix(in srgb,var(--red) 22%,transparent)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes itemIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shine{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 14px 12px}
 table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}
 th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--border);vertical-align:top}
@@ -125,11 +172,11 @@ a{color:var(--accent);text-decoration:none}
 <body>
 <div class="wrap">
 <header>
-  <div>
+  <div class="htitle">
     <h1>积分有效期看板</h1>
-    <div class="sub" id="snapshot">加载中…</div>
+    <div class="sub"><span class="tag">7 平台自动同步</span><span id="snapshot">加载中…</span></div>
   </div>
-  <div class="actions"><button id="refresh" type="button">刷新</button></div>
+  <div class="actions"><button id="refresh" type="button" title="刷新数据" aria-label="刷新数据">↻</button></div>
 </header>
 <div class="stale" id="stale"></div>
 <div class="hero" id="hero"></div>
@@ -187,12 +234,17 @@ const fmtBJ = iso => {
 const cdText = iso => {
   const t = parseBJ(iso);
   if(isNaN(t)) return '长期有效';
-  const h = (t - Date.now()) / 3600000;
-  if(h < 0) return '已过期';
-  if(h < 24) return `剩 ${Math.max(1, Math.round(h))} 小时`;
+  const ms = t - Date.now();
+  if(ms < 0) return '已过期';
+  if(ms < 86400000){
+    const s = Math.floor(ms / 1000);
+    return `剩 <span class="tick">${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}</span>`;
+  }
+  const h = ms / 3600000;
   if(h < 720) return `剩 ${Math.floor(h/24)} 天 ${Math.round(h%24)} 小时`;
   return `剩 ${Math.floor(h/24)} 天`;
 };
+const cdPlain = iso => cdText(iso).replace(/<[^>]+>/g, '');
 const levelOf = iso => {
   const t = parseBJ(iso);
   if(isNaN(t)) return 'none';
@@ -244,7 +296,11 @@ async function load(){
   }else el.style.display = 'none';
   render();
 }
-document.getElementById('refresh').onclick = load;
+document.getElementById('refresh').onclick = e => {
+  const b = e.currentTarget;
+  b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
+  load();
+};
 
 const visLabel = {auto:'到期自动上报', partial:'部分可查', manual:'接口可查 · 待接入'};
 const visClass = {auto:'auto', partial:'partial', manual:'manual'};
@@ -259,6 +315,34 @@ document.getElementById('toolbar').onclick = e => {
   render();
 };
 
+const num = v => (v === null || v === undefined || v === '') ? null : Number(v);
+const fmtNum = v => {
+  const n = Number(v);
+  return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
+};
+function barHtml(p){
+  const lim = num(p.limit), used = num(p.used), rem = num(p.remaining);
+  if(lim === null || lim <= 0 || used === null) return '';
+  const pct = Math.max(0, Math.min(100, Math.round(used / lim * 1000) / 10));
+  const cls = pct >= 99.9 ? 'full' : pct >= 70 ? 'high' : 'green';
+  const remainTxt = rem !== null ? fmtNum(rem) : fmtNum(Math.max(0, lim - used));
+  return `<div class="bar-wrap">
+    <div class="bar-meta"><span class="used">已用 ${esc(fmtNum(used))}</span><span>剩余 <b>${esc(remainTxt)}</b> / 共 ${esc(fmtNum(lim))}</span></div>
+    <div class="bar"><div class="bar-fill ${cls}" data-pct="${pct}"></div></div>
+  </div>`;
+}
+function cardMeterHtml(pk){
+  const withLim = pk.filter(x => num(x.limit) > 0 && num(x.used) !== null);
+  if(!withLim.length) return '';
+  const lim = withLim.reduce((s,x) => s + num(x.limit), 0);
+  const used = withLim.reduce((s,x) => s + num(x.used), 0);
+  const pct = Math.max(0, Math.min(100, Math.round(used / lim * 1000) / 10));
+  const cls = pct >= 99.9 ? 'full' : pct >= 70 ? 'high' : 'green';
+  return `<div class="card-meter">
+    <div class="bar-meta"><span>额度已用 <b>${esc(fmtNum(used))}</b> / ${esc(fmtNum(lim))}</span><span><b>${pct}%</b></span></div>
+    <div class="bar"><div class="bar-fill ${cls}" data-pct="${pct}"></div></div>
+  </div>`;
+}
 function packHtml(p, firstKey, showPlatform){
   const lv = packLevel(p);
   const isFirst = p === firstKey;
@@ -267,9 +351,10 @@ function packHtml(p, firstKey, showPlatform){
   if(lv === 'soon' && !isFirst) badges.push('<span class="badge soon">3 天内到期</span>');
   if(lv === 'spent') badges.push('<span class="badge spent">已用完</span>');
   if(lv === 'expired') badges.push('<span class="badge spent">已过期</span>');
-  const amt = p.remaining !== null && p.remaining !== undefined
-    ? `剩余 <b>${esc(p.remaining)}</b>${p.limit !== null && p.limit !== undefined ? ` / ${esc(p.limit)}` : ''}`
-    : '余额随流水实时扣减';
+  const bar = barHtml(p);
+  const amt = bar ? '' : (p.remaining !== null && p.remaining !== undefined
+    ? `剩余 <b>${esc(fmtNum(p.remaining))}</b>`
+    : '余额随流水实时扣减');
   return `<div class="pitem ${lv}${isFirst ? ' first' : ''}">
     <div class="p1">
       <span class="pdesc">${esc(p.desc || '积分包')}</span>
@@ -278,12 +363,12 @@ function packHtml(p, firstKey, showPlatform){
     </div>
     <div class="p2">
       <span class="exp">到期 ${esc(p.expire ? fmtBJ(p.expire) : '长期有效 / 未标注')}</span>
-      <span class="cd ${lv}" data-exp="${esc(p.expire)}">${esc(cdText(p.expire))}</span>
+      <span class="cd ${lv}" data-exp="${esc(p.expire)}">${cdText(p.expire)}</span>
     </div>
+    ${bar}
     <div class="p3">
-      <span>${amt}</span>
+      ${amt ? `<span>${amt}</span>` : ''}
       ${p.day ? `<span>发放 ${esc(p.day)}</span>` : ''}
-      ${p.used !== null && p.used !== undefined ? `<span>已用 ${esc(p.used)}</span>` : ''}
     </div>
   </div>`;
 }
@@ -303,7 +388,7 @@ function render(){
   ) : [];
   hero.innerHTML = first ? `
     <div class="hl">⚠️ 最快到期${group.length > 1 ? `的 ${group.length} 笔积分（同时到期）` : '的一笔积分'}</div>
-    <div class="ht">到期 <b>${esc(fmtBJ(first.expire))}</b> · <span class="cd soon" data-exp="${esc(first.expire)}">${esc(cdText(first.expire))}</span></div>
+    <div class="ht">到期 <b>${esc(fmtBJ(first.expire))}</b> · <span class="cd soon" data-exp="${esc(first.expire)}">${cdText(first.expire)}</span></div>
     ${group.map(p => `<div class="hm"><span>${esc(p.platform)} · ${esc(p.desc || '积分包')}</span>${p.remaining !== null && p.remaining !== undefined ? `<span>剩余 <b>${esc(p.remaining)}</b></span>` : ''}</div>`).join('')}
     <div class="hs">按「最短有效期优先」扣减，这些会最先被消耗或清零；下方「全部逐笔清单」可展开核对每一笔。</div>`
     : `<div class="hl">暂无带到期日的有效积分包</div>`;
@@ -313,11 +398,11 @@ function render(){
     ['urgent', soon.length, '3 天内到期的积分笔'],
     ['ok', live.length, '已存在的有效积分笔'],
     ['', all.length - live.length, '已用完 / 已过期笔']
-  ].map(([cls,n,l]) => `<div class="kpi ${cls}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+  ].map(([cls,n,l]) => `<div class="kpi ${cls}"><div class="n" data-n="${n}">0</div><div class="l">${l}</div></div>`).join('');
 
   // 全局逐笔清单
   document.getElementById('all-title').innerHTML =
-    `全部逐笔积分清单（${all.length} 笔，3 天内到期 ${soon.length} 笔）<span class="shint">点击展开 · 按到期排序</span>`;
+    `全部逐笔清单（${all.length} 笔）<span class="shint">3 天内到期 ${soon.length} 笔 · 点击展开</span>`;
   document.getElementById('all-packs').innerHTML = all.length
     ? all.map(p => packHtml(p, first, true)).join('')
     : '<div class="empty">暂无逐笔数据</div>';
@@ -342,9 +427,10 @@ function render(){
     return `<div class="card ${lv === 'soon' ? 'soon' : lv === 'mid' ? 'mid' : ''}">
       <div class="top"><div><div class="name">${esc(p.name)}</div><div class="repo"><a href="https://github.com/adgykun/${esc(p.repo)}" target="_blank" rel="noopener">adgykun/${esc(p.repo)}</a></div></div>
       <span class="pill ${visClass[p.visibility] || 'manual'}">${visLabel[p.visibility] || '接口可查'}</span></div>
-      <div><div class="expire ${lv}">${esc(exp)}</div><div class="countdown ${lv}" data-exp="${esc(p.expire)}">${esc(p.expire ? cdText(p.expire) : '等待下一次签到上报')}</div></div>
+      <div><div class="expire ${lv}">${esc(exp)}</div><div class="countdown ${lv}" data-exp="${esc(p.expire)}">${p.expire ? cdText(p.expire) : '等待下一次签到上报'}</div></div>
       <div class="row"><span class="k">每日获得</span><span class="v">${esc(p.daily)}</span></div>
       <div class="row"><span class="k">当前余额</span><span class="v">${esc(p.balance)}</span></div>
+      ${cardMeterHtml(pk)}
       <div class="row"><span class="k">最近签到</span><span class="v">${esc(p.lastCheckin || p.reportedAt)}</span></div>
       <div class="rule">${esc(p.rule)}<br><span style="opacity:.8">来源：${esc(p.source)}</span></div>
       <details class="packs-box">
@@ -355,12 +441,58 @@ function render(){
   }).join('');
 }
 
-// 每分钟只刷新倒计时文本，不重建 DOM（保留用户已展开的清单）
+// 展开时逐条淡入 + 进度条从左到右生长（每次展开都会重播）
+function animateBars(root, stagger){
+  if(!root) return;
+  root.querySelectorAll('.pitem, .card-meter').forEach((it, i) => {
+    const delay = stagger ? Math.min(i, 14) * 22 : Math.min(i, 6) * 35;
+    it.classList.remove('animate-in');
+    void it.offsetWidth;
+    it.style.animationDelay = delay + 'ms';
+    if(stagger) it.classList.add('animate-in');
+    it.querySelectorAll('.bar-fill').forEach(b => {
+      b.style.transition = 'none';
+      b.style.width = '0%';
+      void b.offsetWidth;
+      b.style.transition = '';
+      setTimeout(() => { b.style.width = b.dataset.pct + '%'; }, delay + 80);
+    });
+  });
+}
+function countUp(){
+  document.querySelectorAll('.kpi .n').forEach((el, idx) => {
+    const target = Number(el.dataset.n) || 0;
+    const t0 = performance.now() + idx * 65, dur = 480;
+    const frame = now => {
+      const k = Math.min(1, Math.max(0, (now - t0) / dur));
+      el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
+      if(k < 1) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+}
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if(!(d instanceof HTMLDetailsElement)) return;
+  if(d.open && (d.classList.contains('packs-box') || d.id === 'all-box')){
+    animateBars(d, true);
+  }else if(!d.open){
+    d.querySelectorAll('.bar-fill').forEach(b => {
+      b.style.transition = 'none';
+      b.style.width = '0%';
+    });
+  }
+}, true);
+render = (function(orig){
+  return function(){ orig(); animateBars(document.getElementById('grid'), false); countUp(); };
+})(render);
+
+// 倒计时每秒跳动（不重建 DOM，保留已展开的清单）
 setInterval(() => {
   document.querySelectorAll('[data-exp]').forEach(el => {
-    if(el.dataset.exp) el.textContent = cdText(el.dataset.exp);
+    if(el.dataset.exp) el.innerHTML = cdText(el.dataset.exp);
   });
-}, 60000);
+}, 1000);
 load();
 </script>
 </body>
