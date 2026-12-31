@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-31T09:59:39+08:00",
+  "snapshot": "2026-12-31T10:00:08+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -17,13 +17,13 @@
       "name": "AtomGit CodingPlan",
       "repo": "atomgit-grow",
       "daily": "7 天一轮自动续领",
-      "balance": "CodingPlan Lite-体验版 · 已用 4 / 600 次",
-      "expire": "2027-01-02 15:20:58+08:00",
+      "balance": "CodingPlan Lite-体验版 · 已用 8 / 300 次",
+      "expire": "2027-01-02T15:20:58+08:00",
       "visibility": "auto",
       "rule": "订阅型体验权益（非积分余额），7 天一轮；到期后首次 login 自动领取新一轮，脚本 30 分钟级监控并在到期点续接",
-      "source": "Actions 日志 codingplan.expires_at",
-      "lastCheckin": "2026-12-31T09:47",
-      "reportedAt": "2026-12-31T09:47:53+08:00"
+      "source": "Actions 签到时回读 codingplan.expires_at",
+      "lastCheckin": "2026-12-31T10:00",
+      "reportedAt": "2026-12-31T10:00:08+08:00"
     },
     {
       "name": "TRAE",
