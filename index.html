@@ -210,6 +210,14 @@ details.packs-box>summary::before{font-size:13px}
 .gr-node{flex:1;text-align:center;font-size:11px;font-weight:700;padding:4px 2px;border-radius:7px;background:var(--card);border:1px solid var(--border);color:var(--muted);white-space:nowrap}
 .gr-node.done{background:var(--green-bg);border-color:color-mix(in srgb,var(--green) 30%,var(--border));color:var(--green)}
 .gr-sub{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
+.gr-trace{margin-top:7px;padding-top:6px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.gr-trace-h{font-size:10px;font-weight:700;letter-spacing:.02em}
+.gr-tr{display:flex;flex-wrap:wrap;gap:2px 7px;align-items:baseline;line-height:1.45}
+.gr-tr b{font-weight:700}
+.gr-tr b.ok{color:var(--green)}
+.gr-tr b.warn{color:var(--amber)}
+.gr-tr b.bad{color:var(--red)}
+.gr-tr a{color:var(--accent);text-decoration:none}
 
 @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.55}}
 @keyframes breathe{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.16)}}
@@ -289,7 +297,7 @@ a{color:var(--accent);text-decoration:none}
 <details class="box foot-box">
 <summary>口径与说明（更新方式 · 读法 · 讯飞 · 未计入）</summary>
 <div class="foot-body">
-  <div><strong>更新方式</strong>：7 个平台的签到 GitHub Actions 结束时顺带调用 <code>report_credits.py</code>，把每一笔积分包的到期时间合并进 <code>data.json</code>，并与上次快照对比，把新到账的那一笔自动追加到「领取记录」，随后自动发布 Pages。WorkBuddy 的「每日签到 +100」由同一签到脚本自动完成；「成长计划 · 活跃地图」的连续天数由服务端按活跃行为统计，脚本每轮会尝试自动兑换已达档位（当前 7 天档为手动领取，14 天档到点可自动兑），状态每 2 小时刷新。</div>
+  <div><strong>更新方式</strong>：7 个平台的签到 GitHub Actions 结束时顺带调用 <code>report_credits.py</code>，把每一笔积分包的到期时间合并进 <code>data.json</code>，并与上次快照对比，把新到账的那一笔自动追加到「领取记录」，随后自动发布 Pages。WorkBuddy 的「每日签到 +100」由同一签到脚本自动完成；「成长计划 · 活跃地图」的连续天数由服务端按活跃行为统计，脚本每轮会尝试自动兑换已达档位（当前 7 天档为手动领取，14 天档到点可自动兑），状态每 2 小时刷新。每天 00:20 的自动点亮任务每次运行（点亮成功 / 跳过 / 失败）都会把时间、运行前活跃分与结果写入「自动点亮留痕」，因此即使当天是你自己先和助手对话点亮了地图，也能从留痕里分清是不是脚本完成的。</div>
   <div><strong>读法</strong>：有效期清单只展示仍有剩余、未过期且<strong>可跨天累计</strong>的笔，按到期时间从近到远排列，红色为 3 天内到期（最先消耗/清零）；<strong>进度条表示剩余额度</strong>——有颜色就是还有余量，条越短剩得越少，空条代表已用尽。AtomGit 属 7 天一轮自动续领，不算过期、不参与提醒。「领取记录」按实际领取时间倒序，<strong>含当日有效、次日清零的签到笔</strong>（标「当日有效 · 次日清零」），同一天多笔分别列出，标「约」的历史时间来自归档日期。<span id="hidden-note"></span></div>
   <div><strong>讯飞 AStudio 为什么只有 1 笔</strong>：每天确实 +100 积分且在累加（余额 100 → 200 → 300），官方规则「每笔自领取起 31 天内有效」，到期时间可逐日叠加。但官方 <code>points/balance</code> 只返回一个汇总池 <code>activityBalance</code> 和一个 <code>activityNextExpireTime</code>（下一次到期时间），没有逐笔批次明细，所以看板只能显示「活动积分汇总 + 最早那笔的到期日」；等最早那笔过期，该时间才跳到下一笔。</div>
   <div><strong>未计入</strong>：workbuddy-intl-daily（申诉中，工作流停用）、douyin-daily（内容/任务账户）、各类 keepalive / 代理仓库。</div>
@@ -538,11 +546,32 @@ function growthHtml(){
     return `<span class="gr-node${done ? ' done' : ''}">${d} 天${t.status === 'claimed' ? ' · 已兑' : done ? ' · 可兑' : ''}</span>`;
   }).join('');
   const reward = nextDays && rem !== null ? `距 ${nextDays} 天档还差 ${rem} 天` : '已达最高档';
+  const trLabel = {lit:'点亮成功', skip:'跳过·已点亮', unconfirmed:'已发送·待确认', risk:'风控停止', fail:'发送失败', error:'运行出错', auth_error:'登录态失效'};
+  const traces = Array.isArray(DATA.wbActivity) ? DATA.wbActivity.slice(0, 5) : [];
+  const tracesHtml = traces.length ? `<div class="gr-trace">
+    <span class="gr-trace-h">自动点亮留痕 · 最近 ${traces.length} 次</span>
+    ${traces.map(t => {
+      const st = String(t.status || '');
+      const cls = st === 'lit' ? 'ok' : (st === 'skip' ? '' : (st === 'unconfirmed' ? 'warn' : 'bad'));
+      const sb = t.scoreBefore, sa = t.scoreAfter;
+      const sc = (sb !== null && sb !== undefined)
+        ? `活跃分 ${sb}${(sa !== null && sa !== undefined && sa !== sb) ? '→' + sa : ''}`
+        : '';
+      const extra = [t.model ? '模型 ' + t.model : '', sc, t.note || ''].filter(Boolean).join(' · ');
+      return `<div class="gr-tr">
+        <b class="${cls}">${esc(trLabel[st] || st || '未知')}</b>
+        <span>${esc(t.at ? fmtMdHm(t.at) : '')}</span>
+        <span>${esc(extra)}</span>
+        ${t.run ? `<a href="${esc(t.run)}" target="_blank" rel="noopener">日志</a>` : ''}
+      </div>`;
+    }).join('')}
+  </div>` : '';
   return `<div class="gr-wrap">
     <div class="gr-head"><span>成长计划 · 活跃地图</span>${upd ? `<span class="fm-time">${esc(upd)}</span>` : ''}</div>
     <div class="gr-main">连续登录 ${days} 天 <span>· ${esc(reward)}</span></div>
     <div class="gr-track">${nodes}</div>
     <div class="gr-sub"><span>补登卡 ${g.makeupCards ?? '—'} 张</span><span>本月活跃 ${g.monthTotalDays ?? '—'} 天</span></div>
+    ${tracesHtml}
   </div>`;
 }
 function packHtml(p, firstKey, showPlatform){
