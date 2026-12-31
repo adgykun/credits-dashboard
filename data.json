@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-31T10:06:40+08:00",
+  "snapshot": "2026-12-31T10:06:41+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -66,12 +66,12 @@
       "repo": "chatglm-daily",
       "daily": "每日登录积分",
       "balance": "当前积分 15700.0",
-      "expire": null,
-      "visibility": "manual",
+      "expire": "2027-01-01T00:00:00+08:00",
+      "visibility": "auto",
       "rule": "网页端签到响应 until 为次日北京时间 0 点（当日有效）；AutoClaw 流水接口 ledgers_std 每笔带 wallet_expires_at（Unix 秒），credit/debit/expire 净额可算逐批剩余",
-      "source": "Actions 签到时回读余额（到期接口暂未返回字段）",
-      "lastCheckin": "2026-12-31T10:01",
-      "reportedAt": "2026-12-31T10:01:55+08:00"
+      "source": "每日登录积分次日北京时间 0 点失效（规则推算）",
+      "lastCheckin": "2026-12-31T10:06",
+      "reportedAt": "2026-12-31T10:06:41+08:00"
     },
     {
       "name": "WorkBuddy 国内版",
