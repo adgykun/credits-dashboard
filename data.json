@@ -82,7 +82,7 @@
       "balance": "余额 1972.7 积分",
       "expire": "2027-01-07T13:09:34+08:00",
       "visibility": "auto",
-      "rule": "逐笔资源包到期各异：体验版按「当月有效、不结转」以 CycleEndTime 为主口径，其余按 DeductionEndTime 扣费截止；签到时复用 KV 中的 OAuth Bearer token 自动回读",
+      "rule": "逐笔资源包到期各异：体验版按「当月有效、不结转」以 CycleEndTime 为主口径，其余按 DeductionEndTime 扣费截止；签到时复用 GitHub Secret 中的 OAuth Bearer token 自动回读",
       "source": "签到时回读 get-user-resource → DeductionEndTime / CycleEndTime（Bearer）",
       "lastCheckin": "2026-12-31T13:24",
       "reportedAt": "2026-12-31T13:24:27+08:00"
