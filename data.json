@@ -1,5 +1,5 @@
 {
-  "snapshot": "2027-01-01T00:14:12+08:00",
+  "snapshot": "2027-01-01T00:19:37+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -75,13 +75,13 @@
       "name": "智谱清言 ChatGLM",
       "repo": "chatglm-daily",
       "daily": "每日登录积分",
-      "balance": "当前积分 15700.0",
-      "expire": "2027-01-01T00:00:00+08:00",
+      "balance": "当前积分 16900.0",
+      "expire": "2027-01-02T00:00:00+08:00",
       "visibility": "auto",
       "rule": "网页端每日登录积分次日北京时间 0 点失效；签到时通过幂等接口 daily_login_score 回读 until",
       "source": "每日登录积分次日北京时间 0 点失效（规则推算）",
-      "lastCheckin": "2026-12-31T21:17",
-      "reportedAt": "2026-12-31T21:17:25+08:00"
+      "lastCheckin": "2027-01-01T00:19",
+      "reportedAt": "2027-01-01T00:19:37+08:00"
     },
     {
       "name": "WorkBuddy 国内版",
@@ -992,8 +992,8 @@
     "chatglm-daily": [
       {
         "desc": "每日登录积分（当日有效）",
-        "day": "2026-12-31",
-        "expire": "2027-01-01T00:00",
+        "day": "2027-01-01",
+        "expire": "2027-01-02T00:00",
         "limit": null,
         "used": null,
         "remaining": null
@@ -1154,6 +1154,18 @@
     ]
   },
   "claims": [
+    {
+      "at": "2027-01-01T00:19:37+08:00",
+      "day": "2027-01-01",
+      "platform": "智谱清言 ChatGLM",
+      "repo": "chatglm-daily",
+      "desc": "每日登录积分（当日有效）",
+      "amount": null,
+      "expire": "2027-01-02T00:00",
+      "balance": "当前积分 16900.0",
+      "run": "https://github.com/adgykun/chatglm-daily/actions/runs/52998265830",
+      "daily": true
+    },
     {
       "at": "2026-12-31T14:07:32+08:00",
       "day": "2026-12-31",
