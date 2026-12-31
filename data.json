@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-31T20:29:51+08:00",
+  "snapshot": "2026-12-31T21:05:45+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -92,8 +92,8 @@
       "visibility": "auto",
       "rule": "逐笔资源包到期各异：体验版按「当月有效、不结转」以 CycleEndTime 为主口径，其余按 DeductionEndTime 扣费截止；签到时复用 GitHub Secret 中的 OAuth Bearer token 自动回读",
       "source": "签到时回读 get-user-resource → DeductionEndTime / CycleEndTime（Bearer）",
-      "lastCheckin": "2026-12-31T14:07",
-      "reportedAt": "2026-12-31T14:07:32+08:00"
+      "lastCheckin": "2026-12-31T21:05",
+      "reportedAt": "2026-12-31T21:05:45+08:00"
     }
   ],
   "traePacks": [
@@ -2652,7 +2652,7 @@
       "promoText": "12月31日–1月14日，每日赠送免费额度，订阅用户享更高配额。"
     }
   ],
-  "wbModelsAt": "2026-12-31T20:55:18+08:00",
+  "wbModelsAt": "2026-12-31T21:05:45+08:00",
   "wbGrowth": {
     "days": 7,
     "monthTotalDays": 8,
