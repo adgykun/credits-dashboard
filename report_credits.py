@@ -521,13 +521,56 @@ def _wb_fetch_models(token, uid):
     return out
 
 
+def _wb_fetch_growth(token, uid):
+    """抓取 WorkBuddy 成长计划（活跃地图）连续登录天数与兑换档位。"""
+    req = urllib.request.Request(
+        "https://www.workbuddy.cn/v2/activity/growth/streak",
+        headers=_wb_models_headers(token, uid),
+    )
+    with urllib.request.urlopen(req, timeout=20) as r:
+        obj = json.loads(r.read().decode())
+    if obj.get("code") != 0:
+        raise RuntimeError("growth/streak 返回 code=%s" % obj.get("code"))
+    d = obj.get("data") or {}
+    st = d.get("streak") or {}
+    rs = d.get("redemption_status") or {}
+    tiers = []
+    for t in rs.get("tiers") or []:
+        if not isinstance(t, dict):
+            continue
+        tier = str(t.get("tier") or "")
+        tiers.append({
+            "tier": tier,
+            "days": t.get("days"),
+            "credit": t.get("credit"),
+            "energy": t.get("energy"),
+            "cards": t.get("cards"),
+            "chances": t.get("chances"),
+            "status": rs.get("tier_%s_status" % tier),
+        })
+    return {
+        "days": st.get("days"),
+        "monthTotalDays": st.get("month_total_days"),
+        "nextTier": st.get("next_tier"),
+        "nextTierRemaining": st.get("next_tier_remaining"),
+        "makeupCards": (d.get("makeup_cards") or {}).get("balance"),
+        "tiers": tiers,
+    }
+
+
 def collect_wb_models():
     token, uid = _wb_credentials()
     if not token:
         return {"models": None, "source": "KV 中无 WorkBuddy 账号"}
     models = _wb_fetch_models(token, uid)
     print("[debug workbuddy] models:", [(m["name"], m["usedPercent"], m["status"]) for m in models])
-    return {"models": models}
+    growth = None
+    try:
+        growth = _wb_fetch_growth(token, uid)
+        print("[debug workbuddy] growth:", growth)
+    except Exception as exc:
+        print("[debug workbuddy] growth 采集失败（不影响额度）:", str(exc)[:160])
+    return {"models": models, "growth": growth}
 
 
 def collect_workbuddy():
@@ -838,8 +881,8 @@ def merge(token, platform, updates):
     return False
 
 
-def merge_wb_models(token, models):
-    """只更新 WorkBuddy 限免模型额度，不动签到字段。"""
+def merge_wb_models(token, models, growth=None):
+    """只更新 WorkBuddy 限免模型额度与成长计划连续天数，不动签到字段。"""
     ts = now_bj()
     for attempt in range(6):
         try:
@@ -847,6 +890,9 @@ def merge_wb_models(token, models):
             data = json.loads(base64.b64decode(f["content"]).decode("utf-8"))
             data["wbModels"] = models
             data["wbModelsAt"] = ts
+            if growth:
+                data["wbGrowth"] = growth
+                data["wbGrowthAt"] = ts
             gh_request(API, token, "PUT", {
                 "message": "chore: update WorkBuddy free model quotas (%s)" % ts[:16],
                 "sha": f["sha"],
@@ -878,7 +924,7 @@ def main():
         try:
             updates = collect_wb_models()
             models = updates.get("models")
-            ok = merge_wb_models(args.token, models) if models else False
+            ok = merge_wb_models(args.token, models, updates.get("growth")) if models else False
             print("[report] wbModels 上报%s: %s" % (
                 "成功" if ok else "跳过",
                 [(m["name"], m["usedPercent"], m["remainPercent"], m["status"]) for m in (models or [])],
