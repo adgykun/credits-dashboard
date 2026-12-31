@@ -583,7 +583,8 @@ function atomgitQuotaHtml(p){
   const wh = num(q.windowHours) || 5;
   const usedPct = pct !== null ? pct : Math.round(used / lim * 100);
   const reset = q.windowResetAt ? ` · 窗口重置 ${fmtMdHm(q.windowResetAt)}` : '';
-  return `<span class="rb-quota">额度 · ${esc(fmtNum(wh))} 小时滚动窗口：已用 ${esc(fmtNum(used))} / ${esc(fmtNum(lim))} 次（${esc(fmtNum(usedPct))}%）${esc(reset)}</span>`;
+  const upd = p.atomgitQuotaAt ? ` · 更新 ${fmtMdHm(p.atomgitQuotaAt)}` : '';
+  return `<span class="rb-quota">额度 · ${esc(fmtNum(wh))} 小时滚动窗口：已用 ${esc(fmtNum(used))} / ${esc(fmtNum(lim))} 次（${esc(fmtNum(usedPct))}%）${esc(reset)}${esc(upd)}</span>`;
 }
 function packHtml(p, firstKey, showPlatform){
   const lv = packLevel(p);
