@@ -314,17 +314,22 @@ def collect_workbuddy():
     now = datetime.datetime.now(BJ).timestamp()
     total = 0.0
     cands = []
+    packs = []
     for a in accounts:
         if not isinstance(a, dict):
             continue
         status = str(a.get("Status", "0"))
-        remain = a.get("CycleCapacityRemainPrecise")
-        if remain is None:
-            remain = a.get("CycleCapacityRemain") or 0
-        try:
-            remain = float(remain)
-        except (TypeError, ValueError):
-            remain = 0.0
+        def precise(key):
+            v = a.get(key + "Precise")
+            if v is None:
+                v = a.get(key) or 0
+            try:
+                return float(v)
+            except (TypeError, ValueError):
+                return 0.0
+        remain = precise("CycleCapacityRemain")
+        size = precise("CycleCapacitySize")
+        used = precise("CycleCapacityUsed")
         ded = _wb_parse_expire(a.get("DeductionEndTime"))
         cyc = _wb_parse_expire(a.get("CycleEndTime"))
         exp = _wb_parse_expire(a.get("ExpiredTime"))
@@ -340,12 +345,23 @@ def collect_workbuddy():
         if expired:
             continue
         total += remain
+        packs.append({
+            "desc": a.get("PackageName") or a.get("SubProductName") or a.get("PackageCode") or "?",
+            "day": str(a.get("CycleStartTime") or "")[:10],
+            "expire": (eff or "")[:16],
+            "limit": round(size, 2),
+            "used": round(used, 2),
+            "remaining": round(remain, 2),
+        })
         if eff and remain > 0:
-            cands.append((eff, a.get("PackageName") or a.get("SubProductName") or a.get("PackageCode") or "?", round(remain, 2)))
+            cands.append((eff, packs[-1]["desc"], round(remain, 2)))
     cands.sort()
+    packs.sort(key=lambda x: x["expire"] or "9999")
+    print("[debug workbuddy] earliest:", cands[:5])
     return {
         "expire": cands[0][0] if cands else None,
         "balance": "余额 %s 积分" % round(total, 2),
+        "packs": packs,
         "source": "签到时回读 get-user-resource → DeductionEndTime / CycleEndTime（Bearer）",
     }
 
@@ -405,7 +421,7 @@ def merge(token, platform, updates):
             for k, v in updates.items():
                 if k == "packs":
                     if v:
-                        data["traePacks"] = v
+                        data["traePacks" if platform == "trae-daily" else "wbPacks"] = v
                 elif v not in (None, "", []):
                     target[k] = v
             target["reportedAt"] = ts
