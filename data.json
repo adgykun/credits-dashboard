@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-31T10:39:34+08:00",
+  "snapshot": "2026-12-31T10:39:48+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -70,8 +70,8 @@
       "visibility": "auto",
       "rule": "网页端每日登录积分次日北京时间 0 点失效；签到时通过幂等接口 daily_login_score 回读 until",
       "source": "每日登录积分次日北京时间 0 点失效（规则推算）",
-      "lastCheckin": "2026-12-31T10:06",
-      "reportedAt": "2026-12-31T10:06:41+08:00"
+      "lastCheckin": "2026-12-31T10:39",
+      "reportedAt": "2026-12-31T10:39:48+08:00"
     },
     {
       "name": "WorkBuddy 国内版",
@@ -977,6 +977,16 @@
         "limit": 300,
         "used": 0.0,
         "remaining": 300.0
+      }
+    ],
+    "chatglm-daily": [
+      {
+        "desc": "每日登录积分（当日有效）",
+        "day": "2026-12-31",
+        "expire": "2027-01-01T00:00",
+        "limit": null,
+        "used": null,
+        "remaining": null
       }
     ]
   }
