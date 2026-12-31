@@ -48,6 +48,42 @@ def fmt_ts(value):
     return datetime.datetime.fromtimestamp(v, BJ).isoformat(timespec="seconds")
 
 
+def first_num(obj, keys):
+    """从 dict 中按顺序取第一个可用的数值字段。"""
+    if not isinstance(obj, dict):
+        return None
+    for k in keys:
+        v = obj.get(k)
+        if v in (None, "", 0, "0"):
+            continue
+        try:
+            return round(float(v), 3)
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
+def earliest_live_pack(packs):
+    """ packs 中未过期、仍有余额且带到期时间的最早一笔。 """
+    now = datetime.datetime.now(BJ).timestamp()
+    cands = []
+    for p in packs or []:
+        exp = p.get("expire")
+        if not exp:
+            continue
+        try:
+            ts = datetime.datetime.fromisoformat(exp).timestamp()
+        except ValueError:
+            continue
+        if p.get("remaining") is not None and p["remaining"] <= 0:
+            continue
+        if ts < now:
+            continue
+        cands.append((exp, p))
+    cands.sort(key=lambda x: x[0])
+    return cands[0][0] if cands else None
+
+
 def walk_expire(obj):
     """在接口响应中递归找常见到期字段名，返回北京时间字符串。"""
     keys = (
@@ -120,9 +156,22 @@ def collect_tiangong():
     bal = detail.get("daily_credits_balance")
     if bal is None:
         bal = benefits.get("daily_login_balance")
+    exp = fmt_ts(detail.get("daily_credits_expire_at_ms"))
+    packs = []
+    if bal is not None:
+        remain = round(float(bal), 3)
+        packs.append({
+            "desc": "每日登录赠送",
+            "day": now_bj()[:10],
+            "expire": (exp or "")[:16],
+            "limit": 300,
+            "used": round(300 - remain, 3),
+            "remaining": remain,
+        })
     return {
-        "expire": fmt_ts(detail.get("daily_credits_expire_at_ms")),
+        "expire": exp,
         "balance": "%s 积分（当日登录赠送）" % bal if bal is not None else None,
+        "packs": packs,
         "source": "Actions 签到时回读 daily_credits_expire_at_ms",
     }
 
@@ -133,9 +182,31 @@ def collect_astudio():
     accounts = ad.load_accounts()
     client = ad.AStudioClient(timeout=20)
     bal = client.balance(accounts[0])
+    total = float(bal.total or 0)
+    activity = float(bal.activity or 0)
+    general = round(max(0.0, total - activity), 3)
+    packs = [
+        {
+            "desc": "活动积分",
+            "day": "",
+            "expire": (bal.activity_next_expire or "")[:16],
+            "limit": round(activity, 3),
+            "used": 0,
+            "remaining": round(activity, 3),
+        },
+        {
+            "desc": "通用积分",
+            "day": "",
+            "expire": "",
+            "limit": general,
+            "used": 0,
+            "remaining": general,
+        },
+    ]
     return {
         "expire": bal.activity_next_expire,
         "balance": "通用积分 %s · 活动积分 %s" % (bal.total, bal.activity),
+        "packs": packs,
         "source": "Actions 签到时回读 points/balance → activityNextExpireTime",
     }
 
@@ -149,9 +220,20 @@ def collect_atomgit():
     used = u.get("calls_used")
     limit = u.get("call_limit")
     balance = "%s · 已用 %s / %s 次" % (u.get("plan") or "CodingPlan", used, limit)
+    packs = []
+    if limit is not None:
+        packs.append({
+            "desc": "%s 体验权益" % (u.get("plan") or "CodingPlan"),
+            "day": "",
+            "expire": (u.get("expires_at") or "")[:16],
+            "limit": limit,
+            "used": used or 0,
+            "remaining": round(max(0, float(limit) - float(used or 0)), 3),
+        })
     return {
         "expire": u.get("expires_at"),
         "balance": balance,
+        "packs": packs,
         "source": "Actions 签到时回读 codingplan.expires_at",
     }
 
@@ -168,29 +250,66 @@ def collect_dumate():
         headers=dd._headers(acc, base_url=base, post=False),
         secrets=(),
     )
-    expires = []
+    now = datetime.datetime.now(BJ).timestamp()
+    source_desc = {
+        "daily_login_grant": "每日签到赠送",
+        "login_bonus": "每日签到赠送",
+        "invite": "邀请奖励",
+        "subscription": "订阅积分",
+        "purchase": "增购积分包",
+    }
+    packs = []
     for key in ("subscription", "incremental"):
         for item in payload.get(key) or []:
             if not isinstance(item, dict):
                 continue
-            if str(item.get("status", "active")) in ("active", "0", "1"):
-                raw = item.get("expireDate")
-                try:
-                    ts = float(raw)
-                except (TypeError, ValueError):
-                    continue
-                # 异常占位值（如约 2.5e8 会落到 1978 年）不是有效到期时间，
-                # 真实的 Unix 秒时间戳均在 1e9 以上（2001 年之后）。
-                if ts >= 1e9:
-                    exp = fmt_ts(ts)
-                    if exp:
-                        expires.append(exp)
-    expires.sort()
+            if str(item.get("status", "active")) in ("inactive", "expired", "2", "3"):
+                continue
+            raw = item.get("expireDate")
+            try:
+                ts = float(raw)
+            except (TypeError, ValueError):
+                ts = 0
+            # 异常占位值（如约 2.5e8 会落到 1978 年）不是有效到期时间，
+            # 真实的 Unix 秒时间戳均在 1e9 以上（2001 年之后）；null 表示永久。
+            exp = fmt_ts(ts) if ts >= 1e9 else None
+            if exp and datetime.datetime.fromisoformat(exp).timestamp() < now:
+                continue
+            src = str(item.get("source") or "")
+            desc = source_desc.get(src) or str(
+                item.get("name") or item.get("title") or item.get("packageName")
+                or src or ("订阅积分" if key == "subscription" else "增购/赠送积分")
+            )
+            day_raw = None
+            for dk in ("startDate", "grantDate", "createDate", "effectiveDate", "startTime", "createTime"):
+                if item.get(dk) not in (None, "", 0, "0"):
+                    day_raw = item[dk]
+                    break
+            day = (fmt_ts(day_raw) or str(day_raw or ""))[:10] if day_raw else ""
+            lim = first_num(item, ("totalPoints", "totalQuota", "quota", "amount", "points", "total"))
+            used = first_num(item, ("usedPoints", "usedQuota", "used", "consumed"))
+            rem = first_num(item, ("remainingPoints", "remainingQuota", "remainPoints", "remain", "available"))
+            if lim is not None and used is not None and rem is None:
+                rem = round(max(0.0, lim - used), 3)
+            elif lim is not None and rem is None:
+                rem = lim
+            packs.append({
+                "desc": desc,
+                "day": day,
+                "expire": (exp or "")[:16],
+                "limit": lim,
+                "used": used,
+                "remaining": rem,
+            })
+            if len(packs) == 1:
+                print("[debug dumate] sample keys:", list(item.keys())[:24])
+    packs.sort(key=lambda x: x["expire"] or "9999")
     quota = dd.parse_quota(payload)
     return {
-        "expire": expires[0] if expires else None,
+        "expire": earliest_live_pack(packs),
         "balance": "积分剩余 %s" % round(float(quota.get("quota_remaining") or 0), 2),
-        "source": "Actions 签到时回读 quota_overview → expireDate（最近到期包）",
+        "packs": packs,
+        "source": "Actions 签到时回读 quota_overview → expireDate（逐笔积分包）",
     }
 
 
@@ -214,9 +333,18 @@ def collect_chatglm():
         midnight = (now + datetime.timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
         expire = midnight.isoformat(timespec="seconds")
         source = "每日登录积分次日北京时间 0 点失效（规则推算）"
+    packs = [{
+        "desc": "每日登录积分（当日有效）",
+        "day": now_bj()[:10],
+        "expire": (expire or "")[:16],
+        "limit": None,
+        "used": None,
+        "remaining": None,
+    }]
     return {
         "expire": expire,
         "balance": "当前积分 %s" % bal if bal is not None else None,
+        "packs": packs,
         "source": source,
     }
 
@@ -421,7 +549,15 @@ def merge(token, platform, updates):
             for k, v in updates.items():
                 if k == "packs":
                     if v:
-                        data["traePacks" if platform == "trae-daily" else "wbPacks"] = v
+                        data.setdefault("packs", {})[platform] = v
+                        if platform == "trae-daily":
+                            data["traePacks"] = v
+                        elif platform == "workbuddy-daily":
+                            data["wbPacks"] = v
+                        if not updates.get("expire"):
+                            auto_exp = earliest_live_pack(v)
+                            if auto_exp:
+                                target["expire"] = norm_expire(auto_exp)
                 elif v not in (None, "", []):
                     target[k] = v
             target["reportedAt"] = ts
