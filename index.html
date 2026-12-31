@@ -175,7 +175,7 @@ a{color:var(--accent);text-decoration:none}
 <header>
   <div class="htitle">
     <h1>积分有效期看板</h1>
-    <div class="sub"><span class="tag">7 平台自动同步</span><span id="snapshot">加载中…</span></div>
+    <div class="sub"><span class="tag" id="sync-tag">自动同步</span><span id="snapshot">加载中…</span></div>
   </div>
   <div class="actions"><button id="refresh" type="button" title="刷新数据" aria-label="刷新数据">↻</button></div>
 </header>
@@ -192,16 +192,16 @@ a{color:var(--accent);text-decoration:none}
 <div class="grid" id="grid"></div>
 
 <details class="box">
-  <summary>到期接口清单（7 个平台全部已接入）</summary>
+  <summary>到期接口清单（7 个平台采集 · 5 个可累计有效期）</summary>
   <div class="scroll"><table>
     <thead><tr><th>平台</th><th>接口</th><th>逐笔到期字段</th><th>状态</th></tr></thead>
     <tbody>
       <tr><td>TRAE</td><td><code>EP_ENT_USAGE → user_entitlement_pack_list[]</code></td><td><code>expire_time</code> + 每笔 <code>credits_limit / credits_amount</code></td><td>✅ 逐笔自动上报</td></tr>
       <tr><td>WorkBuddy 国内版</td><td><code>POST /billing/meter/get-user-resource</code>（无 /v2）</td><td><code>DeductionEndTime</code> / <code>CycleEndTime</code> + <code>CycleCapacityRemainPrecise</code></td><td>✅ 逐笔自动上报（Bearer）</td></tr>
       <tr><td>百度搭子 DuMate</td><td><code>GET /api/dumate/points/quota_overview</code></td><td><code>subscription[]</code> / <code>incremental[]</code> 每包 <code>expireDate</code></td><td>✅ 逐笔自动上报</td></tr>
-      <tr><td>智谱清言 ChatGLM</td><td><code>POST /chatglm/member-api/member/daily_login_score</code></td><td><code>until</code>（次日北京时间 0 点）</td><td>✅ 逐笔自动上报</td></tr>
-      <tr><td>天工</td><td><code>Actions 签到回读</code></td><td><code>daily_credits_expire_at_ms</code>（当日 24:00）</td><td>✅ 逐笔自动上报</td></tr>
-      <tr><td>讯飞 AStudio</td><td><code>points/balance</code></td><td><code>activityNextExpireTime</code>（活动积分批次）</td><td>✅ 逐笔自动上报</td></tr>
+      <tr><td>智谱清言 ChatGLM</td><td><code>POST /chatglm/member-api/member/daily_login_score</code></td><td><code>until</code>（次日北京时间 0 点）</td><td>当日清零 · 不结转（已隐藏）</td></tr>
+      <tr><td>天工</td><td><code>Actions 签到回读</code></td><td><code>daily_credits_expire_at_ms</code>（当日 24:00）</td><td>当日清零 · 不结转（已隐藏）</td></tr>
+      <tr><td>讯飞 AStudio</td><td><code>points/balance</code></td><td><code>activityNextExpireTime</code>（汇总池的最早到期批次）</td><td>✅ 汇总上报（见下方说明）</td></tr>
       <tr><td>AtomGit CodingPlan</td><td><code>codingplan.fetch_usage</code></td><td><code>expires_at</code>（当前体验权益周期）</td><td>✅ 逐笔自动上报</td></tr>
     </tbody>
   </table></div>
@@ -209,7 +209,8 @@ a{color:var(--accent);text-decoration:none}
 
 <footer>
   <div><strong>更新方式</strong>：7 个平台的签到 GitHub Actions 结束时顺带调用 <code>report_credits.py</code>，把每一笔积分包的到期时间合并进 <code>data.json</code> 并自动发布 Pages。</div>
-  <div><strong>读法</strong>：只展示仍有剩余且未过期的笔，按到期时间从近到远排列，红色为 3 天内到期（最先消耗/清零）；<strong>进度条表示剩余额度</strong>——有颜色就是还有余量，条越短剩得越少，空条代表已用尽。点平台卡片里的「展开逐笔清单」只看该平台，点上方「全部逐笔清单」看所有平台混排。<span id="hidden-note"></span></div>
+  <div><strong>读法</strong>：只展示仍有剩余、未过期且<strong>可跨天累计</strong>的笔，按到期时间从近到远排列，红色为 3 天内到期（最先消耗/清零）；<strong>进度条表示剩余额度</strong>——有颜色就是还有余量，条越短剩得越少，空条代表已用尽。点平台卡片里的「展开逐笔清单」只看该平台，点上方「全部有效逐笔清单」看所有平台混排。<span id="hidden-note"></span></div>
+  <div><strong>讯飞 AStudio 为什么只有 1 笔</strong>：每天确实 +100 积分且在累加（余额 100 → 200 → 300），官方规则「每笔自领取起 31 天内有效」，到期时间可逐日叠加。但官方 <code>points/balance</code> 只返回一个汇总池 <code>activityBalance</code> 和一个 <code>activityNextExpireTime</code>（下一次到期时间），没有逐笔批次明细，所以看板只能显示「活动积分汇总 + 最早那笔的到期日」；等最早那笔过期，该时间才跳到下一笔。</div>
   <div><strong>未计入</strong>：workbuddy-intl-daily（申诉中，工作流停用）、douyin-daily（内容/任务账户）、各类 keepalive / 代理仓库。</div>
 </footer>
 </div>
@@ -266,8 +267,8 @@ function packsOf(p){
   return (arr || []).map(x => Object.assign({platform:p.name, repo:p.repo}, x));
 }
 function levelOfPlatform(p){
-  const live = packsOf(p).filter(x => ['soon','mid','far'].includes(packLevel(x)));
-  if(live.length){ live.sort((a,b) => parseBJ(a.expire) - parseBJ(b.expire)); return levelOf(live[0].expire); }
+  const live = sortPacks(validPacks(packsOf(p))).filter(x => ['soon','mid','far'].includes(packLevel(x)));
+  if(live.length) return levelOf(live[0].expire);
   return levelOf(p.expire);
 }
 function sortPacks(list){
@@ -277,12 +278,26 @@ function sortPacks(list){
     (String(a.desc).localeCompare(String(b.desc), 'zh'))
   );
 }
-const validPacks = list => list.filter(p => !['spent','expired'].includes(packLevel(p)));
+// 当日发放、次日零点清零的积分不结转，不纳入「有效期」清单
+const isDailyReset = p => {
+  if(!p.day || !p.expire) return false;
+  const start = parseBJ(String(p.day).slice(0,10) + 'T00:00:00'), end = parseBJ(p.expire);
+  if(isNaN(start) || isNaN(end)) return false;
+  const span = end - start;
+  return span > 0 && span <= 86400000;
+};
+const validPacks = list => list.filter(p =>
+  !['spent','expired'].includes(packLevel(p)) && !isDailyReset(p)
+);
 function allPacks(){
   return sortPacks(validPacks((DATA.platforms || []).flatMap(packsOf)));
 }
-function hiddenPackCount(){
-  return (DATA.platforms || []).flatMap(packsOf).length - allPacks().length;
+function hiddenStats(){
+  const all = (DATA.platforms || []).flatMap(packsOf);
+  return {
+    spent: all.filter(p => ['spent','expired'].includes(packLevel(p))).length,
+    daily: all.filter(p => !['spent','expired'].includes(packLevel(p)) && isDailyReset(p)).length,
+  };
 }
 
 async function load(){
@@ -379,12 +394,20 @@ function packHtml(p, firstKey, showPlatform){
 
 function render(){
   const ps = DATA.platforms || [];
+  // 全部逐笔都是「当日清零」的平台不结转，不进入有效期主视图
+  const visible = ps.filter(p => {
+    const arr = packsOf(p);
+    return !(arr.length && arr.every(isDailyReset));
+  });
   const all = allPacks();
   const soon = all.filter(p => packLevel(p) === 'soon');
   const soonRemain = Math.round(soon.reduce((s,p) => s + (num(p.remaining) || 0), 0));
   const first = all.find(p => ['soon','mid','far'].includes(packLevel(p))) || null;
-  const hidden = hiddenPackCount();
-  document.getElementById('hidden-note').textContent = hidden ? `（已隐藏 ${hidden} 笔已用完/已过期记录）` : '';
+  const {spent, daily} = hiddenStats();
+  const dailyOnly = ps.filter(p => !visible.includes(p)).map(p => p.name).join('、');
+  document.getElementById('sync-tag').textContent = `${visible.length} 平台有效期跟踪`;
+  document.getElementById('hidden-note').textContent =
+    `（已隐藏 ${spent} 笔已用完/过期、${daily} 笔当日清零${dailyOnly ? `；${dailyOnly} 均为当日清零不结转，已移出主视图` : ''}）`;
 
   // 首屏：最快到期的一笔（同一时刻到期的全部列出，避免漏看）
   const hero = document.getElementById('hero');
@@ -400,7 +423,7 @@ function render(){
     : `<div class="hl">暂无带到期日的有效积分包</div>`;
 
   document.getElementById('kpis').innerHTML = [
-    ['', ps.length, '活跃积分/权益平台'],
+    ['', visible.length, '可累计有效期平台'],
     ['urgent', soon.length, '3 天内到期的积分笔'],
     ['ok', all.length, '当前有效积分笔'],
     ['', soonRemain, '3 天内到期剩余积分']
@@ -414,7 +437,7 @@ function render(){
     : '<div class="empty">暂无逐笔数据</div>';
 
   // 平台卡片 + 卡片内逐笔清单
-  const list = ps.filter(p => {
+  const list = visible.filter(p => {
     const lv = levelOfPlatform(p);
     if(filter === 'soon') return lv === 'soon';
     if(filter === 'mid') return lv === 'mid';
@@ -429,11 +452,12 @@ function render(){
     const lv = levelOfPlatform(p);
     const pk = sortPacks(validPacks(packsOf(p)));
     const pfirst = pk.find(x => ['soon','mid','far'].includes(packLevel(x))) || null;
-    const exp = p.expire ? fmtBJ(p.expire) : '未回读到到期日';
+    const cardExp = pfirst ? pfirst.expire : p.expire;
+    const exp = cardExp ? fmtBJ(cardExp) : '未回读到到期日';
     return `<div class="card ${lv === 'soon' ? 'soon' : lv === 'mid' ? 'mid' : ''}">
       <div class="top"><div><div class="name">${esc(p.name)}</div><div class="repo"><a href="https://github.com/adgykun/${esc(p.repo)}" target="_blank" rel="noopener">adgykun/${esc(p.repo)}</a></div></div>
       <span class="pill ${visClass[p.visibility] || 'manual'}">${visLabel[p.visibility] || '接口可查'}</span></div>
-      <div><div class="expire ${lv}">${esc(exp)}</div><div class="countdown ${lv}" data-exp="${esc(p.expire)}">${p.expire ? cdText(p.expire) : '等待下一次签到上报'}</div></div>
+      <div><div class="expire ${lv}">${esc(exp)}</div><div class="countdown ${lv}" data-exp="${esc(cardExp)}">${cardExp ? cdText(cardExp) : '等待下一次签到上报'}</div></div>
       <div class="row"><span class="k">每日获得</span><span class="v">${esc(p.daily)}</span></div>
       <div class="row"><span class="k">当前余额</span><span class="v">${esc(p.balance)}</span></div>
       ${cardMeterHtml(packsOf(p))}
