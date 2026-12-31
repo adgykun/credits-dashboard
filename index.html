@@ -289,7 +289,7 @@ a{color:var(--accent);text-decoration:none}
 <details class="box foot-box">
 <summary>口径与说明（更新方式 · 读法 · 讯飞 · 未计入）</summary>
 <div class="foot-body">
-  <div><strong>更新方式</strong>：7 个平台的签到 GitHub Actions 结束时顺带调用 <code>report_credits.py</code>，把每一笔积分包的到期时间合并进 <code>data.json</code>，并与上次快照对比，把新到账的那一笔自动追加到「领取记录」，随后自动发布 Pages。WorkBuddy 成长计划的连续登录天数由同一签到脚本每日自动完成，7/14/28 天档自动兑换，状态每 2 小时刷新。</div>
+  <div><strong>更新方式</strong>：7 个平台的签到 GitHub Actions 结束时顺带调用 <code>report_credits.py</code>，把每一笔积分包的到期时间合并进 <code>data.json</code>，并与上次快照对比，把新到账的那一笔自动追加到「领取记录」，随后自动发布 Pages。WorkBuddy 的「每日签到 +100」由同一签到脚本自动完成；「成长计划 · 活跃地图」的连续天数由服务端按活跃行为统计，脚本每轮会尝试自动兑换已达档位（当前 7 天档为手动领取，14 天档到点可自动兑），状态每 2 小时刷新。</div>
   <div><strong>读法</strong>：有效期清单只展示仍有剩余、未过期且<strong>可跨天累计</strong>的笔，按到期时间从近到远排列，红色为 3 天内到期（最先消耗/清零）；<strong>进度条表示剩余额度</strong>——有颜色就是还有余量，条越短剩得越少，空条代表已用尽。AtomGit 属 7 天一轮自动续领，不算过期、不参与提醒。「领取记录」按实际领取时间倒序，<strong>含当日有效、次日清零的签到笔</strong>（标「当日有效 · 次日清零」），同一天多笔分别列出，标「约」的历史时间来自归档日期。<span id="hidden-note"></span></div>
   <div><strong>讯飞 AStudio 为什么只有 1 笔</strong>：每天确实 +100 积分且在累加（余额 100 → 200 → 300），官方规则「每笔自领取起 31 天内有效」，到期时间可逐日叠加。但官方 <code>points/balance</code> 只返回一个汇总池 <code>activityBalance</code> 和一个 <code>activityNextExpireTime</code>（下一次到期时间），没有逐笔批次明细，所以看板只能显示「活动积分汇总 + 最早那笔的到期日」；等最早那笔过期，该时间才跳到下一笔。</div>
   <div><strong>未计入</strong>：workbuddy-intl-daily（申诉中，工作流停用）、douyin-daily（内容/任务账户）、各类 keepalive / 代理仓库。</div>
