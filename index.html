@@ -12,8 +12,8 @@
   --sub:#f0f2f8; --accent:#2f6bff; --red:#d92d20; --red-bg:#fef3f2; --red-bd:#fecdca;
   --amber:#b54708; --amber-bg:#fffaeb; --amber-bd:#fedf89; --green:#067647; --green-bg:#ecfdf3;
   --blue-bg:#eff4ff; --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.04);
-  --track:#eceef4; --bar-green:linear-gradient(90deg,#12b76a,#3ddc97);
-  --bar-high:linear-gradient(90deg,#f79009,#fbbf24); --bar-full:linear-gradient(90deg,#e5382e,#f97066);
+  --track:#eceef4; --bar-ok:linear-gradient(90deg,#12b76a,#3ddc97);
+  --bar-low:linear-gradient(90deg,#f79009,#fbbf24); --bar-crit:linear-gradient(90deg,#e5382e,#f97066);
   --glow-a:rgba(47,107,255,.09); --glow-b:rgba(217,45,32,.06);
 }
 @media (prefers-color-scheme: dark){
@@ -22,8 +22,8 @@
     --sub:#222738; --accent:#6b9bff; --red:#ff8578; --red-bg:#3a1e1e; --red-bd:#7a3530;
     --amber:#ffc266; --amber-bg:#3a2b16; --amber-bd:#6b4e22; --green:#6ce0a8; --green-bg:#143327;
     --blue-bg:#1b2948; --shadow:0 1px 2px rgba(0,0,0,.25),0 4px 16px rgba(0,0,0,.2);
-    --track:#2c3246; --bar-green:linear-gradient(90deg,#12b76a,#56e3a8);
-    --bar-high:linear-gradient(90deg,#f79009,#ffca62); --bar-full:linear-gradient(90deg,#f04438,#ff8a80);
+    --track:#2c3246; --bar-ok:linear-gradient(90deg,#12b76a,#56e3a8);
+    --bar-low:linear-gradient(90deg,#f79009,#ffca62); --bar-crit:linear-gradient(90deg,#f04438,#ff8a80);
     --glow-a:rgba(107,155,255,.12); --glow-b:rgba(255,133,120,.08);
   }
 }
@@ -125,16 +125,17 @@ details.packs-box>summary::before{font-size:13px}
 .p3 b{color:var(--fg)}
 .empty{padding:10px 14px 14px;font-size:12px;color:var(--muted)}
 
-/* 逐笔消耗进度条：已用多少填多少，满格为红 */
+/* 逐笔余量进度条：剩余多少填多少，空条即用尽 */
 .bar-wrap{margin-top:8px;padding-top:7px;border-top:1px dashed var(--border)}
 .bar-meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-.bar-meta .used{color:var(--amber);font-weight:700}
+.bar-meta .rem{color:var(--green);font-weight:700}
+.bar-meta .rem b{color:var(--green)}
 .bar-meta b{color:var(--fg);font-weight:700}
 .bar{height:7px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:5px;position:relative}
 .bar-fill{height:100%;width:0;border-radius:999px;transition:width .75s cubic-bezier(.22,1,.36,1);position:relative;overflow:hidden}
-.bar-fill.green{background:var(--bar-green)}
-.bar-fill.high{background:var(--bar-high)}
-.bar-fill.full{background:var(--bar-full)}
+.bar-fill.ok{background:var(--bar-ok)}
+.bar-fill.low{background:var(--bar-low)}
+.bar-fill.crit{background:var(--bar-crit)}
 .bar-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);transform:translateX(-100%);animation:shine 2.8s ease-in-out infinite}
 .card-meter{margin:2px 0 1px;padding:9px 11px;background:var(--sub);border-radius:10px}
 .card-meter .bar-meta{font-size:11px}
@@ -208,7 +209,7 @@ a{color:var(--accent);text-decoration:none}
 
 <footer>
   <div><strong>更新方式</strong>：7 个平台的签到 GitHub Actions 结束时顺带调用 <code>report_credits.py</code>，把每一笔积分包的到期时间合并进 <code>data.json</code> 并自动发布 Pages。</div>
-  <div><strong>读法</strong>：每笔按到期时间从近到远排列，红色为 3 天内到期（最先消耗的那一笔），灰色为已用完/已过期；点平台卡片里的「展开逐笔清单」只看该平台，点上方「全部逐笔清单」看所有平台混排。</div>
+  <div><strong>读法</strong>：只展示仍有剩余且未过期的笔，按到期时间从近到远排列，红色为 3 天内到期（最先消耗/清零）；<strong>进度条表示剩余额度</strong>——有颜色就是还有余量，条越短剩得越少，空条代表已用尽。点平台卡片里的「展开逐笔清单」只看该平台，点上方「全部逐笔清单」看所有平台混排。<span id="hidden-note"></span></div>
   <div><strong>未计入</strong>：workbuddy-intl-daily（申诉中，工作流停用）、douyin-daily（内容/任务账户）、各类 keepalive / 代理仓库。</div>
 </footer>
 </div>
@@ -276,8 +277,12 @@ function sortPacks(list){
     (String(a.desc).localeCompare(String(b.desc), 'zh'))
   );
 }
+const validPacks = list => list.filter(p => !['spent','expired'].includes(packLevel(p)));
 function allPacks(){
-  return sortPacks((DATA.platforms || []).flatMap(packsOf));
+  return sortPacks(validPacks((DATA.platforms || []).flatMap(packsOf)));
+}
+function hiddenPackCount(){
+  return (DATA.platforms || []).flatMap(packsOf).length - allPacks().length;
 }
 
 async function load(){
@@ -320,15 +325,15 @@ const fmtNum = v => {
   const n = Number(v);
   return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
 };
+const remClass = pct => pct <= 10 ? 'crit' : pct <= 30 ? 'low' : 'ok';
 function barHtml(p){
   const lim = num(p.limit), used = num(p.used), rem = num(p.remaining);
   if(lim === null || lim <= 0 || used === null) return '';
-  const pct = Math.max(0, Math.min(100, Math.round(used / lim * 1000) / 10));
-  const cls = pct >= 99.9 ? 'full' : pct >= 70 ? 'high' : 'green';
-  const remainTxt = rem !== null ? fmtNum(rem) : fmtNum(Math.max(0, lim - used));
+  const remain = rem !== null ? Math.max(0, rem) : Math.max(0, lim - used);
+  const pct = Math.max(0, Math.min(100, Math.round(remain / lim * 1000) / 10));
   return `<div class="bar-wrap">
-    <div class="bar-meta"><span class="used">已用 ${esc(fmtNum(used))}</span><span>剩余 <b>${esc(remainTxt)}</b> / 共 ${esc(fmtNum(lim))}</span></div>
-    <div class="bar"><div class="bar-fill ${cls}" data-pct="${pct}"></div></div>
+    <div class="bar-meta"><span class="rem">剩余 <b>${esc(fmtNum(remain))}</b> / 共 ${esc(fmtNum(lim))}</span><span>已用 ${esc(fmtNum(used))} · ${pct}%</span></div>
+    <div class="bar"><div class="bar-fill ${remClass(pct)}" data-pct="${pct}"></div></div>
   </div>`;
 }
 function cardMeterHtml(pk){
@@ -336,11 +341,11 @@ function cardMeterHtml(pk){
   if(!withLim.length) return '';
   const lim = withLim.reduce((s,x) => s + num(x.limit), 0);
   const used = withLim.reduce((s,x) => s + num(x.used), 0);
-  const pct = Math.max(0, Math.min(100, Math.round(used / lim * 1000) / 10));
-  const cls = pct >= 99.9 ? 'full' : pct >= 70 ? 'high' : 'green';
+  const remain = Math.max(0, lim - used);
+  const pct = Math.max(0, Math.min(100, Math.round(remain / lim * 1000) / 10));
   return `<div class="card-meter">
-    <div class="bar-meta"><span>额度已用 <b>${esc(fmtNum(used))}</b> / ${esc(fmtNum(lim))}</span><span><b>${pct}%</b></span></div>
-    <div class="bar"><div class="bar-fill ${cls}" data-pct="${pct}"></div></div>
+    <div class="bar-meta"><span>剩余 <b>${esc(fmtNum(remain))}</b> / 共 ${esc(fmtNum(lim))}</span><span><b>${pct}%</b></span></div>
+    <div class="bar"><div class="bar-fill ${remClass(pct)}" data-pct="${pct}"></div></div>
   </div>`;
 }
 function packHtml(p, firstKey, showPlatform){
@@ -349,8 +354,7 @@ function packHtml(p, firstKey, showPlatform){
   const badges = [];
   if(isFirst) badges.push('<span class="badge first">最快到期</span>');
   if(lv === 'soon' && !isFirst) badges.push('<span class="badge soon">3 天内到期</span>');
-  if(lv === 'spent') badges.push('<span class="badge spent">已用完</span>');
-  if(lv === 'expired') badges.push('<span class="badge spent">已过期</span>');
+  if(lv === 'none') badges.push('<span class="badge spent">未标注到期</span>');
   const bar = barHtml(p);
   const amt = bar ? '' : (p.remaining !== null && p.remaining !== undefined
     ? `剩余 <b>${esc(fmtNum(p.remaining))}</b>`
@@ -376,9 +380,11 @@ function packHtml(p, firstKey, showPlatform){
 function render(){
   const ps = DATA.platforms || [];
   const all = allPacks();
-  const live = all.filter(p => ['soon','mid','far','none'].includes(packLevel(p)));
   const soon = all.filter(p => packLevel(p) === 'soon');
+  const soonRemain = Math.round(soon.reduce((s,p) => s + (num(p.remaining) || 0), 0));
   const first = all.find(p => ['soon','mid','far'].includes(packLevel(p))) || null;
+  const hidden = hiddenPackCount();
+  document.getElementById('hidden-note').textContent = hidden ? `（已隐藏 ${hidden} 笔已用完/已过期记录）` : '';
 
   // 首屏：最快到期的一笔（同一时刻到期的全部列出，避免漏看）
   const hero = document.getElementById('hero');
@@ -396,13 +402,13 @@ function render(){
   document.getElementById('kpis').innerHTML = [
     ['', ps.length, '活跃积分/权益平台'],
     ['urgent', soon.length, '3 天内到期的积分笔'],
-    ['ok', live.length, '已存在的有效积分笔'],
-    ['', all.length - live.length, '已用完 / 已过期笔']
+    ['ok', all.length, '当前有效积分笔'],
+    ['', soonRemain, '3 天内到期剩余积分']
   ].map(([cls,n,l]) => `<div class="kpi ${cls}"><div class="n" data-n="${n}">0</div><div class="l">${l}</div></div>`).join('');
 
-  // 全局逐笔清单
+  // 全局逐笔清单（只展示仍有剩余且未过期的笔）
   document.getElementById('all-title').innerHTML =
-    `全部逐笔清单（${all.length} 笔）<span class="shint">3 天内到期 ${soon.length} 笔 · 点击展开</span>`;
+    `全部有效逐笔清单（${all.length} 笔）<span class="shint">进度条 = 剩余量 · 点击展开</span>`;
   document.getElementById('all-packs').innerHTML = all.length
     ? all.map(p => packHtml(p, first, true)).join('')
     : '<div class="empty">暂无逐笔数据</div>';
@@ -412,7 +418,7 @@ function render(){
     const lv = levelOfPlatform(p);
     if(filter === 'soon') return lv === 'soon';
     if(filter === 'mid') return lv === 'mid';
-    if(filter === 'packs') return packsOf(p).length > 0;
+    if(filter === 'packs') return validPacks(packsOf(p)).length > 0;
     return true;
   }).sort((a,b) =>
     (rank[levelOfPlatform(a)] - rank[levelOfPlatform(b)]) ||
@@ -421,7 +427,7 @@ function render(){
 
   document.getElementById('grid').innerHTML = list.map(p => {
     const lv = levelOfPlatform(p);
-    const pk = sortPacks(packsOf(p));
+    const pk = sortPacks(validPacks(packsOf(p)));
     const pfirst = pk.find(x => ['soon','mid','far'].includes(packLevel(x))) || null;
     const exp = p.expire ? fmtBJ(p.expire) : '未回读到到期日';
     return `<div class="card ${lv === 'soon' ? 'soon' : lv === 'mid' ? 'mid' : ''}">
@@ -430,11 +436,11 @@ function render(){
       <div><div class="expire ${lv}">${esc(exp)}</div><div class="countdown ${lv}" data-exp="${esc(p.expire)}">${p.expire ? cdText(p.expire) : '等待下一次签到上报'}</div></div>
       <div class="row"><span class="k">每日获得</span><span class="v">${esc(p.daily)}</span></div>
       <div class="row"><span class="k">当前余额</span><span class="v">${esc(p.balance)}</span></div>
-      ${cardMeterHtml(pk)}
+      ${cardMeterHtml(packsOf(p))}
       <div class="row"><span class="k">最近签到</span><span class="v">${esc(p.lastCheckin || p.reportedAt)}</span></div>
       <div class="rule">${esc(p.rule)}<br><span style="opacity:.8">来源：${esc(p.source)}</span></div>
       <details class="packs-box">
-        <summary>展开逐笔清单（${pk.length} 笔）<span class="shint">${pfirst ? `最近 ${esc(fmtBJ(pfirst.expire))}` : '点击展开'}</span></summary>
+        <summary>展开有效逐笔（${pk.length} 笔）<span class="shint">${pfirst ? `最近 ${esc(fmtBJ(pfirst.expire))}` : '点击展开'}</span></summary>
         <div class="pack-list">${pk.length ? pk.map(x => packHtml(x, pfirst, false)).join('') : '<div class="empty">该平台暂无逐笔数据，下次签到自动补齐</div>'}</div>
       </details>
     </div>`;
