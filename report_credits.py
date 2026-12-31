@@ -863,13 +863,41 @@ def merge(token, platform, updates):
     return False
 
 
+# 额度无变化时，最多隔这么久刷新一次看板「更新于」时间戳
+WB_STAMP_REFRESH_SEC = 3600
+
+
+def _norm_wb_list(items):
+    """按 id 排序后比较，避免接口返回顺序变化被误判成数据变化。"""
+    try:
+        rows = [json.loads(json.dumps(x, sort_keys=True)) for x in (items or [])]
+        return sorted(rows, key=lambda x: str(x.get("id") or x.get("name") or ""))
+    except Exception:
+        return items
+
+
 def merge_wb_models(token, models, growth=None):
-    """只更新 WorkBuddy 限免模型额度与成长计划连续天数，不动签到字段。"""
+    """只更新 WorkBuddy 限免模型额度与成长计划连续天数，不动签到字段。
+
+    每 10 分钟轮询时，数据没有变化就跳过 commit（避免一天上百个空提交），
+    但最多每小时刷新一次时间戳，保证看板「更新于」不会太旧。
+    """
     ts = now_bj()
     for attempt in range(6):
         try:
             f = gh_request(API, token)
             data = json.loads(base64.b64decode(f["content"]).decode("utf-8"))
+            same_models = _norm_wb_list(data.get("wbModels")) == _norm_wb_list(models)
+            same_growth = (not growth) or (data.get("wbGrowth") == growth)
+            if same_models and same_growth:
+                try:
+                    old = datetime.datetime.fromisoformat(str(data.get("wbModelsAt") or ""))
+                    age = abs((datetime.datetime.fromisoformat(ts) - old).total_seconds())
+                except Exception:
+                    age = 1e9
+                if age < WB_STAMP_REFRESH_SEC:
+                    print("[report] wbModels 无变化（距上次更新 %d 分钟），跳过写入" % int(age // 60))
+                    return True
             data["wbModels"] = models
             data["wbModelsAt"] = ts
             if growth:
