@@ -570,7 +570,7 @@ def parse_bj_ts(s):
 
 
 def is_daily_reset(p):
-    """当日发放、次日零点清零的积分不结转，不记入领取历史。"""
+    """判断当日发放、次日零点清零（不结转）的积分笔。"""
     start = parse_bj_ts(str(p.get("day") or "")[:10] + "T00:00:00")
     end = parse_bj_ts(p.get("expire"))
     if start is None or end is None:
@@ -579,7 +579,7 @@ def is_daily_reset(p):
 
 
 def build_claims(platform, name, old_packs, new_packs, updates, ts):
-    """对比本次与上次逐笔包，生成本次新增到账的领取记录。"""
+    """对比本次与上次逐笔包，生成本次新增到账的领取记录（含当日清零笔）。"""
     if platform in CLAIM_SKIP or not new_packs:
         return []
     out = []
@@ -602,19 +602,25 @@ def build_claims(platform, name, old_packs, new_packs, updates, ts):
     seen = {pack_sig(p) for p in old_packs}
     for p in new_packs:
         sig = pack_sig(p)
-        if sig in seen or is_daily_reset(p):
+        if sig in seen:
             continue
         seen.add(sig)
         lim = p.get("limit")
-        # 汇总型或额度字段缺失时不记录为具体到账笔
+        daily = is_daily_reset(p)
+        # 汇总型或额度字段缺失时不记录为具体金额，但当日签到笔仍记录「领到了什么」
         if lim is None or float(lim) <= 0:
-            continue
+            if not daily:
+                continue
+            amount = None
+        else:
+            amount = round(float(lim), 3)
         out.append({
             "at": ts, "day": p.get("day") or ts[:10], "platform": name, "repo": platform,
             "desc": p.get("desc") or "积分包",
-            "amount": round(float(lim), 3),
+            "amount": amount,
             "expire": p.get("expire") or None,
             "balance": balance, "run": url,
+            "daily": True if daily else None,
         })
     return out
 
@@ -655,9 +661,11 @@ def merge(token, platform, updates):
             claims = build_claims(platform, target["name"], old_packs, updates.get("packs"), updates, ts)
             if claims:
                 existing = data.setdefault("claims", [])
-                keys = {(c.get("repo"), c.get("at"), c.get("desc"), c.get("amount")) for c in existing}
+                keys = {(c.get("repo"), c.get("day") or str(c.get("at") or "")[:10],
+                         c.get("desc"), c.get("expire"), c.get("amount")) for c in existing}
                 for c in claims:
-                    k = (c.get("repo"), c.get("at"), c.get("desc"), c.get("amount"))
+                    k = (c.get("repo"), c.get("day") or str(c.get("at") or "")[:10],
+                         c.get("desc"), c.get("expire"), c.get("amount"))
                     if k not in keys:
                         existing.append(c)
                         keys.add(k)
