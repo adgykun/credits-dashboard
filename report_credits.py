@@ -165,15 +165,20 @@ def collect_dumate():
         headers=dd._headers(acc, base_url=base, post=False),
         secrets=(),
     )
+    raw_exps = []
     expires = []
     for key in ("subscription", "incremental"):
         for item in payload.get(key) or []:
             if not isinstance(item, dict):
                 continue
             if str(item.get("status", "active")) in ("active", "0", "1"):
-                exp = fmt_ts(item.get("expireDate"))
+                raw = item.get("expireDate")
+                raw_exps.append((key, item.get("source"), item.get("status"), raw,
+                                 item.get("totalPoints"), item.get("usedPoints")))
+                exp = fmt_ts(raw)
                 if exp:
                     expires.append(exp)
+    print("[debug dumate] packs:", raw_exps[:12])
     expires.sort()
     quota = dd.parse_quota(payload)
     return {
@@ -193,8 +198,21 @@ def collect_chatglm():
     for path in ("/chatglm/member-api/member/score_record",
                  "/chatglm/member-api/member/score_activity_open"):
         try:
-            expire = walk_expire(client.get(path, "到期查询"))
-        except Exception:
+            resp = client.get(path, "到期查询")
+            hits = {}
+            def collect_hits(o):
+                if isinstance(o, dict):
+                    for k, v in o.items():
+                        if any(t in k.lower() for t in ("expire", "until", "valid", "time")) and v not in (None, "", 0):
+                            hits[k] = str(v)[:40]
+                        collect_hits(v)
+                elif isinstance(o, list):
+                    for v in o[:20]: collect_hits(v)
+            collect_hits(resp)
+            print("[debug chatglm]", path, "keys:", list(resp.keys()) if isinstance(resp, dict) else type(resp).__name__, "time_fields:", list(hits.items())[:12])
+            expire = walk_expire(resp)
+        except Exception as e:
+            print("[debug chatglm]", path, "err:", str(e)[:120])
             expire = None
         if expire:
             break
