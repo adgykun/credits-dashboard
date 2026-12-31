@@ -214,7 +214,12 @@ def collect_astudio():
 def collect_atomgit():
     import codingplan
 
-    u = codingplan.fetch_usage(os.environ["ATOMGIT_COOKIE"])
+    try:
+        from daily_tasks import normalize_cookie
+        cookie = normalize_cookie(os.environ["ATOMGIT_COOKIE"])
+    except Exception:
+        cookie = os.environ["ATOMGIT_COOKIE"]
+    u = codingplan.fetch_usage(cookie)
     if u.get("error"):
         raise RuntimeError(u["error"])
     used = u.get("calls_used")
@@ -930,16 +935,99 @@ def merge_wb_models(token, models, growth=None):
     return False
 
 
+# AtomGit 5 小时窗口额度无变化时，最多隔这么久刷新一次时间戳
+ATOMGIT_STAMP_REFRESH_SEC = 3600
+
+
+def _norm_json(obj):
+    try:
+        return json.loads(json.dumps(obj or {}, sort_keys=True))
+    except Exception:
+        return obj
+
+
+def merge_atomgit(token, updates):
+    """只刷新 AtomGit 5 小时窗口额度（10 分钟轮询），不动签到字段。
+
+    额度没变时不写 commit（最多 1 小时刷一次 atomgitQuotaAt 心跳），
+    避免 10 分钟一轮带来上百个空提交与 Pages 重复部署。
+    """
+    ts = now_bj()
+    if not updates:
+        print("[report] atomgit-grow 无新数据，跳过写入")
+        return False
+    quota = updates.get("quota") or {}
+    balance = updates.get("balance")
+    expire = norm_expire(updates.get("expire")) if updates.get("expire") else None
+    packs = updates.get("packs") or []
+    for attempt in range(6):
+        try:
+            f = gh_request(API, token)
+            data = json.loads(base64.b64decode(f["content"]).decode("utf-8"))
+            target = next((p for p in data["platforms"] if p["repo"] == "atomgit-grow"), None)
+            if target is None:
+                print("[report] 未知平台 atomgit-grow，跳过")
+                return False
+            old_packs = (data.get("packs") or {}).get("atomgit-grow") or []
+            same = (
+                _norm_json(target.get("quota")) == _norm_json(quota)
+                and target.get("balance") == balance
+                and (not expire or norm_expire(target.get("expire")) == expire)
+                and (not packs or _norm_json(old_packs) == _norm_json(packs))
+            )
+            if same:
+                try:
+                    old = datetime.datetime.fromisoformat(str(target.get("atomgitQuotaAt") or ""))
+                    age = abs((datetime.datetime.fromisoformat(ts) - old).total_seconds())
+                except Exception:
+                    age = 1e9
+                if age < ATOMGIT_STAMP_REFRESH_SEC:
+                    print("[report] atomgit-grow 额度无变化（距上次更新 %d 分钟），跳过写入" % int(age // 60))
+                    return True
+            target["balance"] = balance
+            target["quota"] = quota
+            target["atomgitQuotaAt"] = ts
+            if expire:
+                target["expire"] = expire
+            if packs:
+                data.setdefault("packs", {})["atomgit-grow"] = packs
+            gh_request(API, token, "PUT", {
+                "message": "chore: refresh AtomGit 5h window quota (%s)" % ts[:16],
+                "sha": f["sha"],
+                "content": base64.b64encode(
+                    json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
+                ).decode(),
+            })
+            return True
+        except urllib.error.HTTPError as e:
+            if e.code == 409 and attempt < 5:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise
+    return False
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--platform", choices=sorted(COLLECTORS))
     ap.add_argument("--models-only", action="store_true",
                     help="只抓 WorkBuddy 限免模型每日免费额度")
+    ap.add_argument("--atomgit-quota", action="store_true",
+                    help="只刷新 AtomGit 5 小时窗口额度（10 分钟轮询用）")
     ap.add_argument("--token", default=os.environ.get("CREDITS_DASHBOARD_TOKEN", ""))
     args = ap.parse_args()
 
     if not args.token:
         print("[report] 未配置 CREDITS_DASHBOARD_TOKEN，跳过上报")
+        return 0
+    if args.atomgit_quota:
+        try:
+            updates = collect_atomgit()
+            ok = merge_atomgit(args.token, updates)
+            print("[report] atomgit-grow 额度刷新%s: %s" % (
+                "成功" if ok else "跳过", updates.get("balance")))
+        except Exception as exc:
+            print("[report] atomgit-grow 额度刷新失败（不影响守护）: %s" % str(exc)[:200])
         return 0
     if args.models_only:
         try:
