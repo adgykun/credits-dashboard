@@ -1,0 +1,203 @@
+{
+  "snapshot": "2026-12-31 09:30:00+08:00",
+  "platforms": [
+    {
+      "name": "天工",
+      "repo": "tiangong-daily",
+      "daily": "+300 / 天",
+      "balance": "300 积分",
+      "expire": "2026-12-31 23:59:59+08:00",
+      "visibility": "auto",
+      "rule": "每日登录即签到，赠送 300 积分，当天北京时间午夜整清零（不结转）",
+      "source": "Actions 日志 daily_credits_expire_at_ms",
+      "lastCheckin": "2026-12-31 09:08",
+      "reportedAt": "2026-12-31 09:30:00+08:00"
+    },
+    {
+      "name": "AtomGit CodingPlan",
+      "repo": "atomgit-grow",
+      "daily": "7 天一轮自动续领",
+      "balance": "CodingPlan Lite-体验版 · 已用 4 / 600 次",
+      "expire": "2027-01-02 15:20:58+08:00",
+      "visibility": "auto",
+      "rule": "订阅型体验权益（非积分余额），7 天一轮；到期后首次 login 自动领取新一轮，脚本 30 分钟级监控并在到期点续接",
+      "source": "Actions 日志 codingplan.expires_at",
+      "lastCheckin": "2026-12-31 08:54",
+      "reportedAt": "2026-12-31 09:30:00+08:00"
+    },
+    {
+      "name": "TRAE",
+      "repo": "trae-daily",
+      "daily": "+50 / 天",
+      "balance": "499.26 积分（13 笔签到包共 1150，已用 650.736）",
+      "expire": "2027-01-10 13:24:00+08:00",
+      "visibility": "auto",
+      "rule": "每日签到积分 31 个自然日有效；每月登录赠送 500 积分当前自然月有效（12 月这 500 已优先扣完）。按「最短有效期优先」消耗",
+      "source": "积分包接口逐笔到期日，见下方明细",
+      "lastCheckin": "2026-12-31 04:48",
+      "reportedAt": "2026-12-31 09:30:00+08:00"
+    },
+    {
+      "name": "讯飞 AStudio",
+      "repo": "astudio-daily",
+      "daily": "+100 / 天",
+      "balance": "通用积分 300 · 活动积分 300",
+      "expire": "2027-01-29 16:26:30+08:00",
+      "visibility": "auto",
+      "rule": "每日登录积分观测，活动积分 31 天有效；客户端显示的活动积分到期时间即当前批次最晚到期日",
+      "source": "Actions 日志「活动积分到期」",
+      "lastCheckin": "2026-12-31 04:47",
+      "reportedAt": "2026-12-31 09:30:00+08:00"
+    },
+    {
+      "name": "百度搭子 DuMate",
+      "repo": "dumate-daily",
+      "daily": "+500 / 天",
+      "balance": "bonus_points 15500 · 累计签到 31 次 · 模型配额剩余 4771.11 / 19030",
+      "expire": null,
+      "visibility": "manual",
+      "rule": "官方：每日签到赠送的 500 积分有有效期，按失效时间优先扣减。quota_overview 的 subscription[]/incremental[] 每包都带 expireDate（Unix 秒，null=永久），现有脚本只解析了总量/已用/剩余、未输出到期字段",
+      "source": "console.bce.baidu.com/api/dumate/points/quota_overview → expireDate（见下方到期接口清单）",
+      "lastCheckin": "2026-12-31 09:13",
+      "reportedAt": "2026-12-31 09:30:00+08:00"
+    },
+    {
+      "name": "智谱清言 ChatGLM",
+      "repo": "chatglm-daily",
+      "daily": "每日登录积分",
+      "balance": "当前积分 15700.0",
+      "expire": null,
+      "visibility": "manual",
+      "rule": "网页端签到响应 until 为次日北京时间 0 点（当日有效）；AutoClaw 流水接口 ledgers_std 每笔带 wallet_expires_at（Unix 秒），credit/debit/expire 净额可算逐批剩余",
+      "source": "/chatglm/member-api/member/score_record 与 /agent-assetmgr/api/v1/ledgers_std → wallet_expires_at（见到期接口清单）",
+      "lastCheckin": "2026-12-31 09:17",
+      "reportedAt": "2026-12-31 09:30:00+08:00"
+    },
+    {
+      "name": "WorkBuddy 国内版",
+      "repo": "workbuddy-daily",
+      "daily": "签到 +100，旅行礼物 +10",
+      "balance": "连签 69 天 · 累计 6900 积分",
+      "expire": null,
+      "visibility": "manual",
+      "rule": "官方：积分按月发放、当月有效不结转；赠送部分自到账日起 1 个月内有效。逐笔接口 /billing/meter/get-user-resource（无 /v2）返回 DeductionEndTime 毫秒到期时间戳",
+      "source": "www.workbuddy.cn/billing/meter/get-user-resource → DeductionEndTime（见到期接口清单）",
+      "lastCheckin": "2026-12-31 03:59",
+      "reportedAt": "2026-12-31 09:30:00+08:00"
+    }
+  ],
+  "traePacks": [
+    {
+      "desc": "签到奖励",
+      "day": "2026-11-30",
+      "expire": "2026-12-31 09:41",
+      "limit": 100,
+      "used": 100,
+      "remaining": 0
+    },
+    {
+      "desc": "每月登录赠送",
+      "day": "2026-12-01",
+      "expire": "2026-12-31 23:59",
+      "limit": 500,
+      "used": 500,
+      "remaining": 0
+    },
+    {
+      "desc": "签到奖励",
+      "day": "2026-12-01",
+      "expire": "2027-01-01 14:14",
+      "limit": 100,
+      "used": 100,
+      "remaining": 0
+    },
+    {
+      "desc": "签到奖励",
+      "day": "2026-12-02",
+      "expire": "2027-01-02 14:12",
+      "limit": 100,
+      "used": 100,
+      "remaining": 0
+    },
+    {
+      "desc": "签到奖励",
+      "day": "2026-12-03",
+      "expire": "2027-01-03 14:50",
+      "limit": 100,
+      "used": 100,
+      "remaining": 0
+    },
+    {
+      "desc": "签到奖励",
+      "day": "2026-12-04",
+      "expire": "2027-01-04 12:28",
+      "limit": 100,
+      "used": 100,
+      "remaining": 0
+    },
+    {
+      "desc": "签到奖励",
+      "day": "2026-12-05",
+      "expire": "2027-01-05 13:05",
+      "limit": 100,
+      "used": 100,
+      "remaining": 0
+    },
+    {
+      "desc": "签到奖励",
+      "day": "2026-12-10",
+      "expire": "2027-01-10 13:24",
+      "limit": 100,
+      "used": 50.736,
+      "remaining": 49.264
+    },
+    {
+      "desc": "签到奖励",
+      "day": "2026-12-11",
+      "expire": "2027-01-11 14:09",
+      "limit": 100,
+      "used": 0,
+      "remaining": 100
+    },
+    {
+      "desc": "签到奖励",
+      "day": "2026-12-12",
+      "expire": "2027-01-12 17:37",
+      "limit": 100,
+      "used": 0,
+      "remaining": 100
+    },
+    {
+      "desc": "签到奖励",
+      "day": "2026-12-13",
+      "expire": "2027-01-13 12:22",
+      "limit": 100,
+      "used": 0,
+      "remaining": 100
+    },
+    {
+      "desc": "签到奖励",
+      "day": "2026-12-15",
+      "expire": "2027-01-15 16:10",
+      "limit": 50,
+      "used": 0,
+      "remaining": 50
+    },
+    {
+      "desc": "签到奖励",
+      "day": "2026-12-30",
+      "expire": "2027-01-30 08:39",
+      "limit": 50,
+      "used": 0,
+      "remaining": 50
+    },
+    {
+      "desc": "签到奖励",
+      "day": "2026-12-31",
+      "expire": "2027-01-31 04:48",
+      "limit": 50,
+      "used": 0,
+      "remaining": 50
+    }
+  ]
+}

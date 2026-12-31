@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>积分有效期看板</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#fff; --fg:#1d2233; --muted:#667085; --border:#e4e7ef;
+  --sub:#f0f2f8; --accent:#2f6bff; --red:#d92d20; --red-bg:#fef3f2;
+  --amber:#b54708; --amber-bg:#fffaeb; --green:#067647; --green-bg:#ecfdf3;
+  --blue-bg:#eff4ff; --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10131c; --card:#191d29; --fg:#e9edf7; --muted:#98a2b3; --border:#2b3144;
+    --sub:#222738; --accent:#6b9bff; --red:#ff8578; --red-bg:#3a1e1e;
+    --amber:#ffc266; --amber-bg:#3a2b16; --green:#6ce0a8; --green-bg:#143327;
+    --blue-bg:#1b2948; --shadow:0 1px 2px rgba(0,0,0,.25),0 4px 16px rgba(0,0,0,.2);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:hidden}
+.wrap{max-width:1080px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+h1{margin:0;font-size:22px;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:12px}
+.actions{display:flex;gap:8px;align-items:center}
+button{font:inherit;font-size:13px;cursor:pointer;background:var(--card);color:var(--fg);border:1px solid var(--border);border-radius:10px;padding:8px 14px;min-height:40px;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.stale{display:none;margin-bottom:14px;padding:10px 12px;border-radius:10px;background:var(--amber-bg);color:var(--amber);border:1px solid var(--border);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.kpi .n{font-size:24px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--muted);font-size:11px;margin-top:3px;line-height:1.35}
+.kpi.urgent .n{color:var(--red)}
+.kpi.ok .n{color:var(--green)}
+.toolbar{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.toolbar::-webkit-scrollbar{display:none}
+.toolbar button{flex:0 0 auto;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px;min-width:0}
+.card.soon{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset,var(--shadow)}
+.card.mid{border-color:var(--amber)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.name{font-size:16px;font-weight:700;line-height:1.3}
+.repo{font-size:11px;color:var(--muted);margin-top:2px;word-break:break-all}
+.pill{font-size:11px;padding:3px 8px;border-radius:999px;white-space:nowrap;font-weight:600;flex-shrink:0}
+.pill.auto{background:var(--green-bg);color:var(--green)}
+.pill.manual{background:var(--blue-bg);color:var(--accent)}
+.expire{font-size:19px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums;word-break:break-word}
+.expire.soon{color:var(--red)}
+.expire.mid{color:var(--amber)}
+.expire.far{color:var(--green)}
+.expire.none{color:var(--muted);font-size:15px}
+.countdown{font-size:12px;font-weight:600}
+.countdown.soon{color:var(--red)}
+.countdown.mid{color:var(--amber)}
+.countdown.far{color:var(--green)}
+.countdown.none{color:var(--muted)}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-top:1px dashed var(--border);padding-top:7px}
+.row .k{color:var(--muted);flex-shrink:0}
+.row .v{text-align:right;font-weight:600;word-break:break-word}
+.rule{font-size:12px;color:var(--muted);background:var(--sub);border-radius:8px;padding:8px 10px;line-height:1.5}
+details{margin-top:18px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+summary{cursor:pointer;font-weight:700;font-size:14px;min-height:36px;display:flex;align-items:center}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:620px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:11px;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.spent td{color:var(--muted)}
+footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.7}
+code{background:var(--sub);padding:1px 5px;border-radius:4px;font-size:11px;word-break:break-all}
+a{color:var(--accent);text-decoration:none}
+@media(max-width:760px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+}
+@media(max-width:400px){
+  .wrap{padding-left:10px;padding-right:10px}
+  h1{font-size:19px}
+  .kpi .n{font-size:21px}
+  .card{padding:13px 14px}
+  .expire{font-size:17px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>积分有效期看板</h1>
+    <div class="sub" id="snapshot">加载中…</div>
+  </div>
+  <div class="actions"><button id="refresh" type="button">刷新</button></div>
+</header>
+<div class="stale" id="stale"></div>
+<div class="kpis" id="kpis"></div>
+<div class="toolbar" id="toolbar"></div>
+<div class="grid" id="grid"></div>
+
+<details>
+  <summary>到期接口清单（服务端到期字段）</summary>
+  <div class="scroll"><table>
+    <thead><tr><th>平台</th><th>接口</th><th>到期字段</th><th>鉴权 / 说明</th></tr></thead>
+    <tbody>
+      <tr><td>百度搭子 DuMate</td><td><code>GET /api/dumate/points/quota_overview?timezone=Asia%2FShanghai&amp;clientType=desktop&amp;ignoreLoginBonus=true</code><br><span style="color:var(--muted)">console.bce.baidu.com</span></td>
+        <td><code>subscription[]</code> / <code>incremental[]</code> 每包的 <code>expireDate</code>（Unix 秒，null=永久），<code>source=daily_login_grant</code> 为每日签到包</td>
+        <td>复用现有 <code>DUMATE_COOKIE</code>，签到时顺带回读</td></tr>
+      <tr><td>智谱清言 ChatGLM</td><td><code>GET /chatglm/member-api/member/score_record</code><br><span style="color:var(--muted)">chatglm.cn</span><br>另：<code>GET /agent-assetmgr/api/v1/ledgers_std?asset_type=point&amp;wallet_type=all&amp;flow_direction=all</code></td>
+        <td>网页端 <code>until</code>；AutoClaw 流水 <code>wallet_expires_at</code>（Unix 秒）</td>
+        <td>网页端复用现有 <code>CHATGLM_TOKEN</code> 签名头；AutoClaw 需客户端 appId/appKey 签名</td></tr>
+      <tr><td>WorkBuddy 国内版</td><td><code>POST /billing/meter/get-user-resource</code>（<strong>无 /v2</strong>）<br><span style="color:var(--muted)">www.workbuddy.cn</span></td>
+        <td><code>DeductionEndTime</code>（毫秒，回退 <code>ExpiredTime || CycleEndTime</code>），剩余 <code>CycleCapacityRemainPrecise</code></td>
+        <td>网页会话 Cookie + <code>X-Client-Platform: web</code>；现有 <code>workbuddy-daily</code> 仅有 copilot.tencent.com OAuth token，待补网页 Cookie</td></tr>
+    </tbody>
+  </table></div>
+</details>
+
+<details>
+  <summary id="packs-title">TRAE 逐笔积分包明细</summary>
+  <div class="scroll"><table>
+    <thead><tr><th>来源</th><th>发放日</th><th>到期时间（北京时间）</th><th class="num">总额</th><th class="num">已用</th><th class="num">剩余</th></tr></thead>
+    <tbody id="trae-packs"></tbody>
+  </table></div>
+</details>
+
+<footer>
+  <div><strong>更新方式</strong>：各平台签到 GitHub Actions 运行结束时顺带调用 <code>report_credits.py</code>，合并更新本页的 <code>data.json</code> 并自动发布 Pages，无需手动刷新数据。</div>
+  <div><strong>「接口可查 · 待接入」</strong>：服务端有明确到期字段，但当前签到凭据暂不足以自动回读（WorkBuddy 需补网页 Cookie），可在对应客户端「用量管理」核对。</div>
+  <div><strong>未计入</strong>：workbuddy-intl-daily（申诉中，工作流停用）、douyin-daily（内容/任务账户）、各类 keepalive / 代理仓库。</div>
+</footer>
+</div>
+
+<script id="fallback-data" type="application/json">{"snapshot":"2026-12-31 09:30:00+08:00","platforms":[{"name":"天工","repo":"tiangong-daily","daily":"+300 / 天","balance":"300 积分","expire":"2026-12-31 23:59:59+08:00","visibility":"auto","rule":"每日登录即签到，赠送 300 积分，当天北京时间午夜整清零（不结转）","source":"Actions 日志 daily_credits_expire_at_ms","lastCheckin":"2026-12-31 09:08","reportedAt":"2026-12-31 09:30:00+08:00"},{"name":"AtomGit CodingPlan","repo":"atomgit-grow","daily":"7 天一轮自动续领","balance":"CodingPlan Lite-体验版 · 已用 4 / 600 次","expire":"2027-01-02 15:20:58+08:00","visibility":"auto","rule":"订阅型体验权益（非积分余额），7 天一轮；到期后首次 login 自动领取新一轮，脚本 30 分钟级监控并在到期点续接","source":"Actions 日志 codingplan.expires_at","lastCheckin":"2026-12-31 08:54","reportedAt":"2026-12-31 09:30:00+08:00"},{"name":"TRAE","repo":"trae-daily","daily":"+50 / 天","balance":"499.26 积分（13 笔签到包共 1150，已用 650.736）","expire":"2027-01-10 13:24:00+08:00","visibility":"auto","rule":"每日签到积分 31 个自然日有效；每月登录赠送 500 积分当前自然月有效（12 月这 500 已优先扣完）。按「最短有效期优先」消耗","source":"积分包接口逐笔到期日，见下方明细","lastCheckin":"2026-12-31 04:48","reportedAt":"2026-12-31 09:30:00+08:00"},{"name":"讯飞 AStudio","repo":"astudio-daily","daily":"+100 / 天","balance":"通用积分 300 · 活动积分 300","expire":"2027-01-29 16:26:30+08:00","visibility":"auto","rule":"每日登录积分观测，活动积分 31 天有效；客户端显示的活动积分到期时间即当前批次最晚到期日","source":"Actions 日志「活动积分到期」","lastCheckin":"2026-12-31 04:47","reportedAt":"2026-12-31 09:30:00+08:00"},{"name":"百度搭子 DuMate","repo":"dumate-daily","daily":"+500 / 天","balance":"bonus_points 15500 · 累计签到 31 次 · 模型配额剩余 4771.11 / 19030","expire":null,"visibility":"manual","rule":"官方：每日签到赠送的 500 积分有有效期，按失效时间优先扣减。quota_overview 的 subscription[]/incremental[] 每包都带 expireDate（Unix 秒，null=永久），现有脚本只解析了总量/已用/剩余、未输出到期字段","source":"console.bce.baidu.com/api/dumate/points/quota_overview → expireDate（见下方到期接口清单）","lastCheckin":"2026-12-31 09:13","reportedAt":"2026-12-31 09:30:00+08:00"},{"name":"智谱清言 ChatGLM","repo":"chatglm-daily","daily":"每日登录积分","balance":"当前积分 15700.0","expire":null,"visibility":"manual","rule":"网页端签到响应 until 为次日北京时间 0 点（当日有效）；AutoClaw 流水接口 ledgers_std 每笔带 wallet_expires_at（Unix 秒），credit/debit/expire 净额可算逐批剩余","source":"/chatglm/member-api/member/score_record 与 /agent-assetmgr/api/v1/ledgers_std → wallet_expires_at（见到期接口清单）","lastCheckin":"2026-12-31 09:17","reportedAt":"2026-12-31 09:30:00+08:00"},{"name":"WorkBuddy 国内版","repo":"workbuddy-daily","daily":"签到 +100，旅行礼物 +10","balance":"连签 69 天 · 累计 6900 积分","expire":null,"visibility":"manual","rule":"官方：积分按月发放、当月有效不结转；赠送部分自到账日起 1 个月内有效。逐笔接口 /billing/meter/get-user-resource（无 /v2）返回 DeductionEndTime 毫秒到期时间戳","source":"www.workbuddy.cn/billing/meter/get-user-resource → DeductionEndTime（见到期接口清单）","lastCheckin":"2026-12-31 03:59","reportedAt":"2026-12-31 09:30:00+08:00"}],"traePacks":[{"desc":"签到奖励","day":"2026-11-30","expire":"2026-12-31 09:41","limit":100,"used":100,"remaining":0},{"desc":"每月登录赠送","day":"2026-12-01","expire":"2026-12-31 23:59","limit":500,"used":500,"remaining":0},{"desc":"签到奖励","day":"2026-12-01","expire":"2027-01-01 14:14","limit":100,"used":100,"remaining":0},{"desc":"签到奖励","day":"2026-12-02","expire":"2027-01-02 14:12","limit":100,"used":100,"remaining":0},{"desc":"签到奖励","day":"2026-12-03","expire":"2027-01-03 14:50","limit":100,"used":100,"remaining":0},{"desc":"签到奖励","day":"2026-12-04","expire":"2027-01-04 12:28","limit":100,"used":100,"remaining":0},{"desc":"签到奖励","day":"2026-12-05","expire":"2027-01-05 13:05","limit":100,"used":100,"remaining":0},{"desc":"签到奖励","day":"2026-12-10","expire":"2027-01-10 13:24","limit":100,"used":50.736,"remaining":49.264},{"desc":"签到奖励","day":"2026-12-11","expire":"2027-01-11 14:09","limit":100,"used":0,"remaining":100},{"desc":"签到奖励","day":"2026-12-12","expire":"2027-01-12 17:37","limit":100,"used":0,"remaining":100},{"desc":"签到奖励","day":"2026-12-13","expire":"2027-01-13 12:22","limit":100,"used":0,"remaining":100},{"desc":"签到奖励","day":"2026-12-15","expire":"2027-01-15 16:10","limit":50,"used":0,"remaining":50},{"desc":"签到奖励","day":"2026-12-30","expire":"2027-01-30 08:39","limit":50,"used":0,"remaining":50},{"desc":"签到奖励","day":"2026-12-31","expire":"2027-01-31 04:48","limit":50,"used":0,"remaining":50}]}</script>
+<script>
+let DATA = JSON.parse(document.getElementById('fallback-data').textContent);
+const bjNowParts = () => {
+  const d = new Date(Date.now() + 8 * 3600000);
+  return {y:d.getUTCFullYear(), m:d.getUTCMonth()+1, d:d.getUTCDate(), h:d.getUTCHours(), mi:d.getUTCMinutes()};
+};
+const fmtBJ = iso => {
+  const d = new Date(iso);
+  if (isNaN(d)) return String(iso || '').slice(0,16);
+  const q = bjNowParts();
+  const t = new Date(d.getTime() + 8 * 3600000);
+  return `${t.getUTCFullYear()}-${String(t.getUTCMonth()+1).padStart(2,'0')}-${String(t.getUTCDate()).padStart(2,'0')} ${String(t.getUTCHours()).padStart(2,'0')}:${String(t.getUTCMinutes()).padStart(2,'0')}`;
+};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function load(){
+  try{
+    const r = await fetch('data.json?t=' + Date.now(), {cache:'no-store'});
+    if(r.ok) DATA = await r.json();
+    document.getElementById('snapshot').textContent = `最近上报：${fmtBJ(DATA.snapshot)}（北京时间）`;
+  }catch(e){
+    document.getElementById('snapshot').textContent = `本地快照：${fmtBJ(DATA.snapshot)}（北京时间）`;
+  }
+  const ageDays = (Date.now() - new Date(DATA.snapshot).getTime()) / 86400000;
+  const el = document.getElementById('stale');
+  if(ageDays > 1.2){
+    el.style.display = 'block';
+    el.textContent = `⚠️ 数据已 ${Math.floor(ageDays)} 天未更新，请检查各平台签到 Actions 是否正常。`;
+  }else el.style.display = 'none';
+  render();
+}
+document.getElementById('refresh').onclick = load;
+
+const level = p => {
+  if(!p.expire) return 'none';
+  const days = (new Date(p.expire) - Date.now()) / 86400000;
+  return days <= 3 ? 'soon' : days <= 14 ? 'mid' : 'far';
+};
+const visLabel = {auto:'到期自动上报', partial:'部分可查', manual:'接口可查 · 待接入'};
+const visClass = {auto:'auto', partial:'partial', manual:'manual'};
+const order = {soon:0, mid:1, far:2, none:3};
+
+let filter = 'all';
+const filters = [['all','全部'],['expire','有到期日'],['soon','3 天内到期'],['manual','待接入']];
+document.getElementById('toolbar').innerHTML = filters.map(([k,l]) => `<button type="button" data-f="${k}" class="${k===filter?'active':''}">${l}</button>`).join('');
+document.getElementById('toolbar').onclick = e => {
+  const b = e.target.closest('button');
+  if(!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll('#toolbar button').forEach(x => x.classList.toggle('active', x.dataset.f === filter));
+  render();
+};
+
+function render(){
+  const ps = DATA.platforms || [];
+  document.getElementById('kpis').innerHTML = [
+    ['', ps.length, '活跃积分/权益平台'],
+    ['urgent', ps.filter(p => level(p) === 'soon').length, '3 天内到期 / 清零'],
+    ['ok', ps.filter(p => p.expire).length, '已自动上报到期日'],
+    ['', ps.filter(p => !p.expire).length, '待接入到期接口']
+  ].map(([cls,n,l]) => `<div class="kpi ${cls}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+
+  const list = ps.filter(p => {
+    if(filter === 'expire') return !!p.expire;
+    if(filter === 'soon') return level(p) === 'soon';
+    if(filter === 'manual') return !p.expire;
+    return true;
+  }).sort((a,b) => order[level(a)] - order[level(b)] || (new Date(a.expire||'9999') - new Date(b.expire||'9999')));
+
+  document.getElementById('grid').innerHTML = list.map(p => {
+    const lv = level(p);
+    const exp = p.expire ? fmtBJ(p.expire) : '未回读到到期日';
+    let cd = '接口可查，接入后自动显示具体日期';
+    if(p.expire){
+      const h = (new Date(p.expire) - Date.now()) / 3600000;
+      cd = h < 0 ? '⚠️ 已过期' : h < 24 ? `剩 ${Math.max(1,Math.round(h))} 小时` : `剩 ${Math.floor(h/24)} 天 ${Math.round(h%24)} 小时`;
+    }
+    return `<div class="card ${lv === 'soon' ? 'soon' : lv === 'mid' ? 'mid' : ''}">
+      <div class="top"><div><div class="name">${esc(p.name)}</div><div class="repo"><a href="https://github.com/adgykun/${esc(p.repo)}" target="_blank" rel="noopener">adgykun/${esc(p.repo)}</a></div></div>
+      <span class="pill ${visClass[p.visibility] || 'manual'}">${visLabel[p.visibility] || '接口可查'}</span></div>
+      <div><div class="expire ${lv}">${esc(exp)}</div><div class="countdown ${lv}">${esc(cd)}</div></div>
+      <div class="row"><span class="k">每日获得</span><span class="v">${esc(p.daily)}</span></div>
+      <div class="row"><span class="k">当前余额</span><span class="v">${esc(p.balance)}</span></div>
+      <div class="row"><span class="k">最近签到</span><span class="v">${esc(p.lastCheckin || p.reportedAt)}</span></div>
+      <div class="rule">${esc(p.rule)}<br><span style="opacity:.8">来源：${esc(p.source)}</span></div>
+    </div>`;
+  }).join('');
+
+  const packs = DATA.traePacks || [];
+  document.getElementById('packs-title').textContent = `TRAE 逐笔积分包明细（${packs.length} 笔）`;
+  document.getElementById('trae-packs').innerHTML = packs.map(p =>
+    `<tr class="${p.remaining === 0 ? 'spent' : ''}"><td>${esc(p.desc)}</td><td>${esc(p.day)}</td><td>${esc(p.expire)}</td>
+     <td class="num">${esc(p.limit)}</td><td class="num">${esc(p.used)}</td><td class="num">${esc(p.remaining)}</td></tr>`
+  ).join('');
+}
+load();
+</script>
+</body>
+</html>
