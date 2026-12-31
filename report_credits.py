@@ -165,7 +165,6 @@ def collect_dumate():
         headers=dd._headers(acc, base_url=base, post=False),
         secrets=(),
     )
-    raw_exps = []
     expires = []
     for key in ("subscription", "incremental"):
         for item in payload.get(key) or []:
@@ -173,18 +172,22 @@ def collect_dumate():
                 continue
             if str(item.get("status", "active")) in ("active", "0", "1"):
                 raw = item.get("expireDate")
-                raw_exps.append((key, item.get("source"), item.get("status"), raw,
-                                 item.get("totalPoints"), item.get("usedPoints")))
-                exp = fmt_ts(raw)
-                if exp:
-                    expires.append(exp)
-    print("[debug dumate] packs:", raw_exps[:12])
+                try:
+                    ts = float(raw)
+                except (TypeError, ValueError):
+                    continue
+                # 异常占位值（如约 2.5e8 会落到 1978 年）不是有效到期时间，
+                # 真实的 Unix 秒时间戳均在 1e9 以上（2001 年之后）。
+                if ts >= 1e9:
+                    exp = fmt_ts(ts)
+                    if exp:
+                        expires.append(exp)
     expires.sort()
     quota = dd.parse_quota(payload)
     return {
         "expire": expires[0] if expires else None,
-        "balance": "积分剩余 %s" % quota.get("quota_remaining"),
-        "source": "Actions 签到时回读 quota_overview → expireDate",
+        "balance": "积分剩余 %s" % round(float(quota.get("quota_remaining") or 0), 2),
+        "source": "Actions 签到时回读 quota_overview → expireDate（最近到期包）",
     }
 
 
@@ -194,32 +197,24 @@ def collect_chatglm():
     accounts = cg.load_accounts()
     client = cg.ChatGLMClient(accounts[0], {})
     bal, _ = client.query_balance()
+    # daily_login_score 为幂等接口：已领取时返回 status=10001，响应仍带 until
+    # （下一个北京时间 0 点的毫秒时间戳），即当日登录积分的失效时刻。
     expire = None
-    for path in ("/chatglm/member-api/member/score_record",
-                 "/chatglm/member-api/member/score_activity_open"):
-        try:
-            resp = client.get(path, "到期查询")
-            hits = {}
-            def collect_hits(o):
-                if isinstance(o, dict):
-                    for k, v in o.items():
-                        if any(t in k.lower() for t in ("expire", "until", "valid", "time")) and v not in (None, "", 0):
-                            hits[k] = str(v)[:40]
-                        collect_hits(v)
-                elif isinstance(o, list):
-                    for v in o[:20]: collect_hits(v)
-            collect_hits(resp)
-            print("[debug chatglm]", path, "keys:", list(resp.keys()) if isinstance(resp, dict) else type(resp).__name__, "time_fields:", list(hits.items())[:12])
-            expire = walk_expire(resp)
-        except Exception as e:
-            print("[debug chatglm]", path, "err:", str(e)[:120])
-            expire = None
-        if expire:
-            break
+    source = "Actions 签到时回读 daily_login_score → until"
+    try:
+        resp = client.post(cg.PATH_DAILY_LOGIN_SCORE, {}, "到期查询")
+        expire = walk_expire(resp)
+    except Exception as e:
+        print("[report] chatglm 到期查询失败:", str(e)[:120])
+    if not expire:
+        now = datetime.datetime.now(BJ)
+        midnight = (now + datetime.timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+        expire = midnight.isoformat(timespec="seconds")
+        source = "每日登录积分次日北京时间 0 点失效（规则推算）"
     return {
         "expire": expire,
         "balance": "当前积分 %s" % bal if bal is not None else None,
-        "source": "Actions 签到时回读积分流水到期字段" if expire else "Actions 签到时回读余额（到期接口暂未返回字段）",
+        "source": source,
     }
 
 
