@@ -139,6 +139,12 @@ details.packs-box>summary::before{font-size:13px}
 .claim-desc{font-weight:600;word-break:break-word;flex:1 1 100%}
 .claim-sub{font-size:11px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:3px 10px}
 .claim-daily{color:var(--amber);font-weight:700;background:var(--amber-bg);border:1px solid var(--amber-bd);border-radius:5px;padding:0 5px}
+.claim-day{display:flex;align-items:center;gap:8px;margin:13px 0 5px;font-size:12px;font-weight:700;color:var(--fg)}
+.claim-day:first-child{margin-top:2px}
+.claim-day .d{background:var(--sub);border:1px solid var(--border);border-radius:999px;padding:2px 10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.claim-day.today .d{background:var(--blue-bg);border-color:color-mix(in srgb,var(--accent) 30%,var(--border));color:var(--accent)}
+.claim-day .sum{font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.claim-day::after{content:"";flex:1;height:1px;background:var(--border)}
 .claim-more{display:block;margin:2px auto 12px;min-height:36px}
 
 /* 逐笔余量进度条：剩余多少填多少，空条即用尽 */
@@ -516,22 +522,46 @@ function renderClaims(){
       .map(([k,l]) => `<button type="button" data-cf="${esc(k)}" class="${claimFilter===k?'active':''}">${esc(l)}</button>`).join('');
   const shown = cs.filter(c => claimFilter === 'all' || c.repo === claimFilter.slice(5));
   const slice = shown.slice(0, claimLimit);
-  document.getElementById('claims-list').innerHTML = slice.length ? slice.map(c => {
-    const t = String(c.at || '').replace('T',' ').slice(0,16);
-    return `<div class="claim-item">
-      <div class="claim-top">
-        <span class="claim-time">${c.approx ? '约 ' : ''}${esc(t)}</span>
-        <span class="claim-plat">${esc(c.platform || nameOfRepo(c.repo))}</span>
-        ${c.amount !== null && c.amount !== undefined ? `<span class="claim-amt">+${esc(fmtNum(c.amount))}</span>` : ''}
-        <span class="claim-desc">${esc(c.desc || '积分到账')}</span>
-      </div>
-      <div class="claim-sub">
-        ${c.daily ? '<span class="claim-daily">当日有效 · 次日清零</span>' : ''}
-        ${c.expire ? `<span>到期 ${esc(fmtBJ(c.expire))}</span>` : ''}
-        ${c.balance ? `<span>当时余额 ${esc(c.balance)}</span>` : ''}
-        ${c.run ? `<a href="${esc(c.run)}" target="_blank" rel="noopener">查看该次运行 ↗</a>` : ''}
-      </div>
-    </div>`;
+  const claimDayOf = c => String(c.day || c.at || '').slice(0, 10);
+  const bjToday = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+  const bjYesterday = () => new Date(Date.now() + 8 * 3600000 - 86400000).toISOString().slice(0, 10);
+  const dayLabel = day => {
+    const y = day.slice(0, 4), m = Number(day.slice(5, 7)), d = Number(day.slice(8, 10));
+    const wd = ['周日','周一','周二','周三','周四','周五','周六'][new Date(day + 'T12:00:00+08:00').getDay()] || '';
+    const today = bjToday();
+    const year = y !== today.slice(0, 4) ? y + '年' : '';
+    const tag = day === today ? ' · 今天' : day === bjYesterday() ? ' · 昨天' : '';
+    return `${year}${m}月${d}日 ${wd}${tag}`;
+  };
+  // 按日期分组，每天之间插一条日期分隔，组内只显示时分
+  const groups = [];
+  slice.forEach(c => {
+    const day = claimDayOf(c);
+    if (!groups.length || groups[groups.length - 1].day !== day) groups.push({day, items: []});
+    groups[groups.length - 1].items.push(c);
+  });
+  document.getElementById('claims-list').innerHTML = groups.length ? groups.map(g => {
+    const sum = g.items.reduce((s, c) => s + (num(c.amount) || 0), 0);
+    const head = `<div class="claim-day${g.day === bjToday() ? ' today' : ''}"><span class="d">${esc(dayLabel(g.day))}</span><span class="sum">${g.items.length} 笔${sum > 0 ? ' · +' + esc(fmtNum(sum)) : ''}</span></div>`;
+    const items = g.items.map(c => {
+      const t = String(c.at || '').replace('T', ' ');
+      const hm = t.length >= 16 ? t.slice(11, 16) : '';
+      return `<div class="claim-item">
+        <div class="claim-top">
+          ${hm ? `<span class="claim-time">${c.approx ? '约 ' : ''}${esc(hm)}</span>` : ''}
+          <span class="claim-plat">${esc(c.platform || nameOfRepo(c.repo))}</span>
+          ${c.amount !== null && c.amount !== undefined ? `<span class="claim-amt">+${esc(fmtNum(c.amount))}</span>` : ''}
+          <span class="claim-desc">${esc(c.desc || '积分到账')}</span>
+        </div>
+        <div class="claim-sub">
+          ${c.daily ? '<span class="claim-daily">当日有效 · 次日清零</span>' : ''}
+          ${c.expire ? `<span>到期 ${esc(fmtBJ(c.expire))}</span>` : ''}
+          ${c.balance ? `<span>当时余额 ${esc(c.balance)}</span>` : ''}
+          ${c.run ? `<a href="${esc(c.run)}" target="_blank" rel="noopener">查看该次运行 ↗</a>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    return head + items;
   }).join('') : '<div class="empty">暂无领取记录，下次签到自动写入</div>';
   const more = document.getElementById('claim-more');
   more.style.display = shown.length > claimLimit ? 'block' : 'none';
