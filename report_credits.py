@@ -561,7 +561,7 @@ def collect_workbuddy():
     """
     token, uid = _wb_credentials()
     if not token:
-        return {"expire": None, "balance": None, "source": "未提供 WorkBuddy 凭据（WB_ACCESS_TOKEN）"}
+        raise RuntimeError("未提供 WorkBuddy 凭据（WB_ACCESS_TOKEN）")
 
     endpoints = [
         "https://www.workbuddy.cn/billing/meter/get-user-resource",
@@ -794,6 +794,9 @@ def build_claims(platform, name, old_packs, new_packs, updates, ts):
 def merge(token, platform, updates):
     ts = now_bj()
     updates = dict(updates)
+    if not updates:
+        print("[report] %s 无新数据，跳过写入" % platform)
+        return False
     if updates.get("expire"):
         updates["expire"] = norm_expire(updates["expire"])
     for attempt in range(6):
