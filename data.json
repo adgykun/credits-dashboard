@@ -2684,5 +2684,20 @@
       }
     ]
   },
-  "wbGrowthAt": "2026-12-31T14:27:08+08:00"
+  "wbGrowthAt": "2026-12-31T14:27:08+08:00",
+  "wbActivity": [
+    {
+      "at": "2026-12-31T14:32:41+08:00",
+      "date": "2026-12-31",
+      "status": "skip",
+      "scoreBefore": 341,
+      "scoreAfter": 341,
+      "streakDays": 7,
+      "model": null,
+      "tried": [],
+      "note": "运行前今日已点亮（可能已手动使用），跳过对话",
+      "run": "https://github.com/adgykun/workbuddy-daily/actions/runs/52916530942"
+    }
+  ],
+  "wbActivityAt": "2026-12-31T14:32:41+08:00"
 }
