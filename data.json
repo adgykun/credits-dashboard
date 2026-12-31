@@ -56,7 +56,7 @@
       "balance": "积分剩余 4771.11",
       "expire": "2027-01-01T00:00:00+08:00",
       "visibility": "auto",
-      "rule": "官方：每日签到赠送的 500 积分有有效期，按失效时间优先扣减。quota_overview 的 subscription[]/incremental[] 每包都带 expireDate（Unix 秒，null=永久），现有脚本只解析了总量/已用/剩余、未输出到期字段",
+      "rule": "官方：每日签到赠送的 500 积分有有效期，按失效时间优先扣减；签到时自动回读 quota_overview 的最近到期包（expireDate）",
       "source": "Actions 签到时回读 quota_overview → expireDate（最近到期包）",
       "lastCheckin": "2026-12-31T10:10",
       "reportedAt": "2026-12-31T10:10:13+08:00"
@@ -68,7 +68,7 @@
       "balance": "当前积分 15700.0",
       "expire": "2027-01-01T00:00:00+08:00",
       "visibility": "auto",
-      "rule": "网页端签到响应 until 为次日北京时间 0 点（当日有效）；AutoClaw 流水接口 ledgers_std 每笔带 wallet_expires_at（Unix 秒），credit/debit/expire 净额可算逐批剩余",
+      "rule": "网页端每日登录积分次日北京时间 0 点失效；签到时通过幂等接口 daily_login_score 回读 until",
       "source": "每日登录积分次日北京时间 0 点失效（规则推算）",
       "lastCheckin": "2026-12-31T10:06",
       "reportedAt": "2026-12-31T10:06:41+08:00"
