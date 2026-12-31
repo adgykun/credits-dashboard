@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-31T10:23:46+08:00",
+  "snapshot": "2026-12-31T10:26:46+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -82,8 +82,8 @@
       "visibility": "manual",
       "rule": "官方：积分按月发放、当月有效不结转；赠送部分自到账日起 1 个月内有效。逐笔接口 /billing/meter/get-user-resource（无 /v2）返回 DeductionEndTime 毫秒到期时间戳",
       "source": "www.workbuddy.cn/billing/meter/get-user-resource → DeductionEndTime（待补网页 Cookie）",
-      "lastCheckin": "2026-12-31T09:53",
-      "reportedAt": "2026-12-31T09:53:25+08:00"
+      "lastCheckin": "2026-12-31T10:26",
+      "reportedAt": "2026-12-31T10:26:46+08:00"
     }
   ],
   "traePacks": [
