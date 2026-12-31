@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-31T09:59:15+08:00",
+  "snapshot": "2026-12-31T09:59:30+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -58,8 +58,8 @@
       "visibility": "auto",
       "rule": "官方：每日签到赠送的 500 积分有有效期，按失效时间优先扣减。quota_overview 的 subscription[]/incremental[] 每包都带 expireDate（Unix 秒，null=永久），现有脚本只解析了总量/已用/剩余、未输出到期字段",
       "source": "Actions 签到时回读 quota_overview → expireDate",
-      "lastCheckin": "2026-12-31T09:53",
-      "reportedAt": "2026-12-31T09:53:50+08:00"
+      "lastCheckin": "2026-12-31T09:59",
+      "reportedAt": "2026-12-31T09:59:30+08:00"
     },
     {
       "name": "智谱清言 ChatGLM",
