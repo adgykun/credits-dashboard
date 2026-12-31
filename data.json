@@ -2768,6 +2768,20 @@
   "wbGrowthAt": "2027-01-01T00:05:22+08:00",
   "wbActivity": [
     {
+      "at": "2027-01-01T00:25:17+08:00",
+      "date": "2027-01-01",
+      "status": "unconfirmed",
+      "scoreBefore": 0,
+      "scoreAfter": 0,
+      "streakDays": 0,
+      "model": "deepseek-v4.1-flash",
+      "tried": [
+        "deepseek-v4.1-flash"
+      ],
+      "note": "对话已成功发送，但 8 分钟内回读活跃分仍未超过 2",
+      "run": "https://github.com/adgykun/workbuddy-daily/actions/runs/52999161283"
+    },
+    {
       "at": "2026-12-31T14:32:41+08:00",
       "date": "2026-12-31",
       "status": "skip",
@@ -2780,5 +2794,5 @@
       "run": "https://github.com/adgykun/workbuddy-daily/actions/runs/52916530942"
     }
   ],
-  "wbActivityAt": "2026-12-31T14:32:41+08:00"
+  "wbActivityAt": "2027-01-01T00:25:17+08:00"
 }
