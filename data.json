@@ -1,5 +1,5 @@
 {
-  "snapshot": "2027-01-02T04:09:42+08:00",
+  "snapshot": "2027-01-02T04:38:20+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -87,13 +87,13 @@
       "name": "WorkBuddy 国内版",
       "repo": "workbuddy-daily",
       "daily": "签到 +100，旅行礼物 +10",
-      "balance": "余额 2581.49 积分",
+      "balance": "余额 2681.49 积分",
       "expire": "2027-01-07T14:07:19+08:00",
       "visibility": "auto",
       "rule": "逐笔资源包到期各异：体验版按「当月有效、不结转」以 CycleEndTime 为主口径，其余按 DeductionEndTime 扣费截止；签到时复用 GitHub Secret 中的 OAuth Bearer token 自动回读",
       "source": "签到时回读 get-user-resource → DeductionEndTime / CycleEndTime（Bearer）",
-      "lastCheckin": "2027-01-01T21:05",
-      "reportedAt": "2027-01-01T21:05:48+08:00"
+      "lastCheckin": "2027-01-02T04:38",
+      "reportedAt": "2027-01-02T04:38:20+08:00"
     }
   ],
   "traePacks": [
@@ -359,6 +359,14 @@
       "desc": "Buddy AI个人国内运营裂变包",
       "day": "2027-01-01",
       "expire": "2027-02-01T04:21",
+      "limit": 100.0,
+      "used": 0.0,
+      "remaining": 100.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2027-01-02",
+      "expire": "2027-02-02T04:38",
       "limit": 100.0,
       "used": 0.0,
       "remaining": 100.0
@@ -1191,6 +1199,14 @@
         "limit": 100.0,
         "used": 0.0,
         "remaining": 100.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2027-01-02",
+        "expire": "2027-02-02T04:38",
+        "limit": 100.0,
+        "used": 0.0,
+        "remaining": 100.0
       }
     ],
     "atomgit-grow": [
@@ -1202,6 +1218,18 @@
     ]
   },
   "claims": [
+    {
+      "at": "2027-01-02T04:38:20+08:00",
+      "day": "2027-01-02",
+      "platform": "WorkBuddy 国内版",
+      "repo": "workbuddy-daily",
+      "desc": "Buddy AI个人国内运营裂变包",
+      "amount": 100.0,
+      "expire": "2027-02-02T04:38",
+      "balance": "余额 2681.49 积分",
+      "run": "https://github.com/adgykun/workbuddy-daily/actions/runs/53196312579",
+      "daily": null
+    },
     {
       "at": "2027-01-02T00:47:10+08:00",
       "day": "2027-01-02",
@@ -2891,7 +2919,7 @@
       "promoText": "12月31日–1月14日，每日赠送免费额度，订阅用户享更高配额。"
     }
   ],
-  "wbModelsAt": "2027-01-02T04:05:24+08:00",
+  "wbModelsAt": "2027-01-02T04:38:20+08:00",
   "wbGrowth": {
     "days": 1,
     "monthTotalDays": 1,
