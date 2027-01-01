@@ -1,5 +1,5 @@
 {
-  "snapshot": "2027-01-01T07:10:45+08:00",
+  "snapshot": "2027-01-01T08:13:20+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -22,8 +22,8 @@
       "visibility": "auto",
       "rule": "订阅型体验资格（非积分余额）：资格 7 天一轮，到期后首次 login 自动领取新一轮；调用额度按 5 小时滚动窗口限流（300 次 / 5 小时），窗口到期自动重置，与资格周期相互独立",
       "source": "Actions 签到时回读 codingplan.expires_at（资格）+ current_usage / rate_limit_windows（5 小时窗口）",
-      "lastCheckin": "2027-01-01T07:10",
-      "reportedAt": "2027-01-01T07:10:45+08:00",
+      "lastCheckin": "2027-01-01T08:13",
+      "reportedAt": "2027-01-01T08:13:20+08:00",
       "alert": false,
       "kind": "renewal",
       "quota": {
