@@ -2859,6 +2859,18 @@
   "wbGrowthAt": "2027-01-01T09:05:26+08:00",
   "wbActivity": [
     {
+      "at": "2027-01-01T09:11:13+08:00",
+      "date": "2027-01-01",
+      "status": "skip",
+      "scoreBefore": 25,
+      "scoreAfter": 25,
+      "streakDays": 1,
+      "model": null,
+      "tried": [],
+      "note": "运行前今日已点亮（可能已手动使用），跳过对话",
+      "run": "https://github.com/adgykun/workbuddy-daily/actions/runs/53067255504"
+    },
+    {
       "at": "2027-01-01T09:00:11+08:00",
       "date": "2027-01-01",
       "status": "lit",
@@ -2925,5 +2937,5 @@
       "run": "https://github.com/adgykun/workbuddy-daily/actions/runs/52916530942"
     }
   ],
-  "wbActivityAt": "2027-01-01T09:00:11+08:00"
+  "wbActivityAt": "2027-01-01T09:11:13+08:00"
 }
