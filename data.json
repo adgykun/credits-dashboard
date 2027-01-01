@@ -1,5 +1,5 @@
 {
-  "snapshot": "2027-01-02T05:21:34+08:00",
+  "snapshot": "2027-01-02T05:21:52+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -39,13 +39,13 @@
       "name": "TRAE",
       "repo": "trae-daily",
       "daily": "+50 / 天",
-      "balance": "1049.26 积分",
+      "balance": "1099.26 积分",
       "expire": "2027-01-10T13:24:00+08:00",
       "visibility": "auto",
       "rule": "每日签到积分 31 个自然日有效；每月登录赠送 500 积分当前自然月有效（12 月这 500 已优先扣完）。按「最短有效期优先」消耗",
       "source": "积分包接口逐笔到期日（签到时自动回读）",
-      "lastCheckin": "2027-01-01T23:05",
-      "reportedAt": "2027-01-01T23:05:33+08:00"
+      "lastCheckin": "2027-01-02T05:21",
+      "reportedAt": "2027-01-02T05:21:52+08:00"
     },
     {
       "name": "讯飞 AStudio",
@@ -197,6 +197,14 @@
       "desc": "签到奖励",
       "day": "2027-01-01",
       "expire": "2027-02-01T04:56",
+      "limit": 50,
+      "used": 0.0,
+      "remaining": 50.0
+    },
+    {
+      "desc": "签到奖励",
+      "day": "2027-01-02",
+      "expire": "2027-02-02T05:21",
       "limit": 50,
       "used": 0.0,
       "remaining": 50.0
@@ -999,6 +1007,14 @@
         "limit": 50,
         "used": 0.0,
         "remaining": 50.0
+      },
+      {
+        "desc": "签到奖励",
+        "day": "2027-01-02",
+        "expire": "2027-02-02T05:21",
+        "limit": 50,
+        "used": 0.0,
+        "remaining": 50.0
       }
     ],
     "astudio-daily": [
@@ -1218,6 +1234,18 @@
     ]
   },
   "claims": [
+    {
+      "at": "2027-01-02T05:21:52+08:00",
+      "day": "2027-01-02",
+      "platform": "TRAE",
+      "repo": "trae-daily",
+      "desc": "签到奖励",
+      "amount": 50.0,
+      "expire": "2027-02-02T05:21",
+      "balance": "1099.26 积分",
+      "run": "https://github.com/adgykun/trae-daily/actions/runs/53201472234",
+      "daily": null
+    },
     {
       "at": "2027-01-02T05:21:34+08:00",
       "day": "2027-01-02",
