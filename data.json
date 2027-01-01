@@ -1,5 +1,5 @@
 {
-  "snapshot": "2027-01-02T05:17:25+08:00",
+  "snapshot": "2027-01-02T05:21:34+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -51,13 +51,13 @@
       "name": "讯飞 AStudio",
       "repo": "astudio-daily",
       "daily": "+100 / 天",
-      "balance": "活动积分 400 · 通用积分 0.0",
+      "balance": "活动积分 500 · 通用积分 0.0",
       "expire": "2027-01-29T16:26:30+08:00",
       "visibility": "auto",
       "rule": "每日登录积分观测，活动积分 31 天有效；客户端显示的活动积分到期时间即当前批次最晚到期日",
       "source": "Actions 签到时回读 points/balance → activityNextExpireTime",
-      "lastCheckin": "2027-01-01T23:00",
-      "reportedAt": "2027-01-01T23:00:14+08:00"
+      "lastCheckin": "2027-01-02T05:21",
+      "reportedAt": "2027-01-02T05:21:34+08:00"
     },
     {
       "name": "百度搭子 DuMate",
@@ -1006,9 +1006,9 @@
         "desc": "活动积分",
         "day": "",
         "expire": "2027-01-29T16:26",
-        "limit": 400.0,
+        "limit": 500.0,
         "used": 0,
-        "remaining": 400.0
+        "remaining": 500.0
       },
       {
         "desc": "通用积分",
@@ -1218,6 +1218,17 @@
     ]
   },
   "claims": [
+    {
+      "at": "2027-01-02T05:21:34+08:00",
+      "day": "2027-01-02",
+      "platform": "讯飞 AStudio",
+      "repo": "astudio-daily",
+      "desc": "每日登录积分（活动积分池）",
+      "amount": 100.0,
+      "expire": "2027-01-29T16:26",
+      "balance": "活动积分 500 · 通用积分 0.0",
+      "run": "https://github.com/adgykun/astudio-daily/actions/runs/53201489657"
+    },
     {
       "at": "2027-01-02T04:38:20+08:00",
       "day": "2027-01-02",
