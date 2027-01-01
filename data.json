@@ -2786,26 +2786,26 @@
   ],
   "wbModels": [
     {
-      "id": "hy4.1-flash",
-      "paidId": "hy4.1-flash-paid",
-      "name": "Hy4.1 flash",
-      "usedPercent": 100,
-      "remainPercent": 0,
-      "status": "authorized",
-      "resetAt": "2027-01-01T09:22:57+08:00",
-      "promoUntil": "2027-01-31",
-      "promoText": "12月1日–1月31日，每日赠送免费额度，订阅用户享更高配额。"
-    },
-    {
       "id": "deepseek-v4.1-flash",
       "paidId": "deepseek-v4.1-flash-paid",
       "name": "Deepseek-V4.1-Flash",
-      "usedPercent": 65,
-      "remainPercent": 35,
+      "usedPercent": 77,
+      "remainPercent": 23,
       "status": "normal",
       "resetAt": "2027-01-02T00:25:23+08:00",
       "promoUntil": "2027-01-14",
       "promoText": "12月31日–1月14日，每日赠送免费额度，订阅用户享更高配额。"
+    },
+    {
+      "id": "hy4.1-flash",
+      "paidId": "hy4.1-flash-paid",
+      "name": "Hy4.1 flash",
+      "usedPercent": 0,
+      "remainPercent": 100,
+      "status": "normal",
+      "resetAt": null,
+      "promoUntil": "2027-01-31",
+      "promoText": "12月1日–1月31日，每日赠送免费额度，订阅用户享更高配额。"
     },
     {
       "id": "glm-5.3-flash",
@@ -2819,7 +2819,7 @@
       "promoText": "12月31日–1月14日，每日赠送免费额度，订阅用户享更高配额。"
     }
   ],
-  "wbModelsAt": "2027-01-01T09:15:21+08:00",
+  "wbModelsAt": "2027-01-01T09:25:20+08:00",
   "wbGrowth": {
     "days": 1,
     "monthTotalDays": 1,
@@ -2856,7 +2856,7 @@
       }
     ]
   },
-  "wbGrowthAt": "2027-01-01T09:15:21+08:00",
+  "wbGrowthAt": "2027-01-01T09:25:20+08:00",
   "wbActivity": [
     {
       "at": "2027-01-01T09:11:13+08:00",
