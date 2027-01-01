@@ -2859,6 +2859,20 @@
   "wbGrowthAt": "2027-01-01T08:55:19+08:00",
   "wbActivity": [
     {
+      "at": "2027-01-01T09:00:11+08:00",
+      "date": "2027-01-01",
+      "status": "lit",
+      "scoreBefore": 12,
+      "scoreAfter": 14,
+      "streakDays": 1,
+      "model": "glm-5.3-flash",
+      "tried": [
+        "glm-5.3-flash"
+      ],
+      "note": "FORCE 短对话后活跃分 12 → 14（增长）",
+      "run": "https://github.com/adgykun/workbuddy-daily/actions/runs/53065977555"
+    },
+    {
       "at": "2027-01-01T08:34:49+08:00",
       "date": "2027-01-01",
       "status": "skip",
@@ -2911,5 +2925,5 @@
       "run": "https://github.com/adgykun/workbuddy-daily/actions/runs/52916530942"
     }
   ],
-  "wbActivityAt": "2027-01-01T08:34:49+08:00"
+  "wbActivityAt": "2027-01-01T09:00:11+08:00"
 }
