@@ -1,5 +1,5 @@
 {
-  "snapshot": "2027-01-01T14:35:11+08:00",
+  "snapshot": "2027-01-01T14:59:49+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -68,8 +68,8 @@
       "visibility": "auto",
       "rule": "官方：限时每日签到赠送 500 积分（手机端 200 + PC 端再补 300，PC 直接 500），另有小额活动/成长奖励包；赠送积分均有有效期，按失效时间优先扣减。逐笔到期时间见下方清单",
       "source": "Actions 签到时回读 quota_overview → expireDate（逐笔积分包）",
-      "lastCheckin": "2027-01-01T13:13",
-      "reportedAt": "2027-01-01T13:13:37+08:00"
+      "lastCheckin": "2027-01-01T14:59",
+      "reportedAt": "2027-01-01T14:59:49+08:00"
     },
     {
       "name": "智谱清言 ChatGLM",
