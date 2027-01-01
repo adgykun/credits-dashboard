@@ -880,7 +880,8 @@ def merge(token, platform, updates):
 
 
 # 额度无变化时，最多隔这么久刷新一次看板「更新于」时间戳
-WB_STAMP_REFRESH_SEC = 3600
+# 2027-01-01：1 小时太长（用户误以为看板停更），缩到 30 分钟
+WB_STAMP_REFRESH_SEC = 1800
 
 
 def _norm_wb_list(items):
@@ -936,7 +937,8 @@ def merge_wb_models(token, models, growth=None):
 
 
 # AtomGit 5 小时窗口额度无变化时，最多隔这么久刷新一次时间戳
-ATOMGIT_STAMP_REFRESH_SEC = 3600
+# 2027-01-01：1 小时太长，缩到 30 分钟
+ATOMGIT_STAMP_REFRESH_SEC = 1800
 
 
 def _norm_json(obj):
