@@ -2800,8 +2800,8 @@
       "id": "glm-5.3-flash",
       "paidId": "glm-5.3-flash-paid",
       "name": "GLM-5.3-Flash",
-      "usedPercent": 28,
-      "remainPercent": 72,
+      "usedPercent": 29,
+      "remainPercent": 71,
       "status": "normal",
       "resetAt": "2027-01-02T09:00:17+08:00",
       "promoUntil": "2027-01-14",
@@ -2819,7 +2819,7 @@
       "promoText": "12月1日–1月31日，每日赠送免费额度，订阅用户享更高配额。"
     }
   ],
-  "wbModelsAt": "2027-01-01T10:15:26+08:00",
+  "wbModelsAt": "2027-01-01T10:25:20+08:00",
   "wbGrowth": {
     "days": 1,
     "monthTotalDays": 1,
@@ -2856,7 +2856,7 @@
       }
     ]
   },
-  "wbGrowthAt": "2027-01-01T10:15:26+08:00",
+  "wbGrowthAt": "2027-01-01T10:25:20+08:00",
   "wbActivity": [
     {
       "at": "2027-01-01T09:11:13+08:00",
