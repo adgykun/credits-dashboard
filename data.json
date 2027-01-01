@@ -1,5 +1,5 @@
 {
-  "snapshot": "2027-01-02T05:13:45+08:00",
+  "snapshot": "2027-01-02T05:17:25+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -80,8 +80,8 @@
       "visibility": "auto",
       "rule": "网页端每日登录积分次日北京时间 0 点失效；签到时通过幂等接口 daily_login_score 回读 until",
       "source": "每日登录积分次日北京时间 0 点失效（规则推算）",
-      "lastCheckin": "2027-01-02T03:45",
-      "reportedAt": "2027-01-02T03:45:56+08:00"
+      "lastCheckin": "2027-01-02T05:17",
+      "reportedAt": "2027-01-02T05:17:25+08:00"
     },
     {
       "name": "WorkBuddy 国内版",
