@@ -17,7 +17,7 @@
       "name": "AtomGit CodingPlan",
       "repo": "atomgit-grow",
       "daily": "资格 7 天一轮 · 额度 5 小时滚动",
-      "balance": "CodingPlan Lite-体验版 · 5 小时窗口已用 4 / 300 次（1%）",
+      "balance": "CodingPlan Lite-体验版 · 5 小时窗口已用 5 / 300 次（1%）",
       "expire": "2027-01-08T16:09:44+08:00",
       "visibility": "auto",
       "rule": "订阅型体验资格（非积分余额）：资格 7 天一轮，到期后首次 login 自动领取新一轮；调用额度按 5 小时滚动窗口限流（300 次 / 5 小时），窗口到期自动重置，与资格周期相互独立",
@@ -29,11 +29,11 @@
       "quota": {
         "windowHours": 5,
         "callLimit": 300,
-        "callsUsed": 4,
+        "callsUsed": 5,
         "usagePercent": 1,
         "windowResetAt": "2027-01-02T17:09:44"
       },
-      "atomgitQuotaAt": "2027-01-02T14:33:15+08:00"
+      "atomgitQuotaAt": "2027-01-02T14:53:13+08:00"
     },
     {
       "name": "TRAE",
