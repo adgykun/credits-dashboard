@@ -2925,6 +2925,17 @@
   ],
   "wbModels": [
     {
+      "id": "glm-5.3-flash",
+      "paidId": "glm-5.3-flash-paid",
+      "name": "GLM-5.3-Flash",
+      "usedPercent": 6,
+      "remainPercent": 94,
+      "status": "normal",
+      "resetAt": "2027-01-03T11:21:50+08:00",
+      "promoUntil": "2027-01-14",
+      "promoText": "12月31日–1月14日，每日赠送免费额度，订阅用户享更高配额。"
+    },
+    {
       "id": "hy4.1-flash",
       "paidId": "hy4.1-flash-paid",
       "name": "Hy4.1 flash",
@@ -2945,20 +2956,9 @@
       "resetAt": "2027-01-03T09:10:23+08:00",
       "promoUntil": "2027-01-14",
       "promoText": "12月31日–1月14日，每日赠送免费额度，订阅用户享更高配额。"
-    },
-    {
-      "id": "glm-5.3-flash",
-      "paidId": "glm-5.3-flash-paid",
-      "name": "GLM-5.3-Flash",
-      "usedPercent": 0,
-      "remainPercent": 100,
-      "status": "normal",
-      "resetAt": null,
-      "promoUntil": "2027-01-14",
-      "promoText": "12月31日–1月14日，每日赠送免费额度，订阅用户享更高配额。"
     }
   ],
-  "wbModelsAt": "2027-01-02T11:05:33+08:00",
+  "wbModelsAt": "2027-01-02T11:25:16+08:00",
   "wbGrowth": {
     "days": 2,
     "monthTotalDays": 2,
@@ -2995,7 +2995,7 @@
       }
     ]
   },
-  "wbGrowthAt": "2027-01-02T11:05:33+08:00",
+  "wbGrowthAt": "2027-01-02T11:25:16+08:00",
   "wbActivity": [
     {
       "at": "2027-01-02T09:10:16+08:00",
