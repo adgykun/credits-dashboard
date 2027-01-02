@@ -1,5 +1,5 @@
 {
-  "snapshot": "2027-01-03T00:11:46+08:00",
+  "snapshot": "2027-01-03T01:14:10+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -63,13 +63,13 @@
       "name": "百度搭子 DuMate",
       "repo": "dumate-daily",
       "daily": "+500 / 天",
-      "balance": "积分剩余 5811.11",
-      "expire": "2027-01-03T00:00:00+08:00",
+      "balance": "积分剩余 6411.11",
+      "expire": "2027-01-04T00:00:00+08:00",
       "visibility": "auto",
       "rule": "官方：限时每日签到赠送 500 积分（手机端 200 + PC 端再补 300，PC 直接 500），另有小额活动/成长奖励包；赠送积分均有有效期，按失效时间优先扣减。逐笔到期时间见下方清单",
       "source": "Actions 签到时回读 quota_overview → expireDate（逐笔积分包）",
-      "lastCheckin": "2027-01-02T23:26",
-      "reportedAt": "2027-01-02T23:26:00+08:00"
+      "lastCheckin": "2027-01-03T01:14",
+      "reportedAt": "2027-01-03T01:14:10+08:00"
     },
     {
       "name": "智谱清言 ChatGLM",
@@ -391,22 +391,6 @@
   "packs": {
     "dumate-daily": [
       {
-        "desc": "每日签到赠送",
-        "day": "2026-12-03",
-        "expire": "2027-01-02T23:59",
-        "limit": 500.0,
-        "used": 500.0,
-        "remaining": 0.0
-      },
-      {
-        "desc": "每日签到赠送",
-        "day": "2027-01-02",
-        "expire": "2027-01-03T00:00",
-        "limit": 100.0,
-        "used": 0.0,
-        "remaining": 100.0
-      },
-      {
         "desc": "growth_plan_2026_bonus",
         "day": "2026-12-03",
         "expire": "2027-01-03T01:31",
@@ -421,6 +405,14 @@
         "limit": 500.0,
         "used": 500.0,
         "remaining": 0.0
+      },
+      {
+        "desc": "每日签到赠送",
+        "day": "2027-01-03",
+        "expire": "2027-01-04T00:00",
+        "limit": 100.0,
+        "used": 0.0,
+        "remaining": 100.0
       },
       {
         "desc": "growth_plan_2026_bonus",
@@ -895,6 +887,22 @@
         "remaining": 20.0
       },
       {
+        "desc": "每日签到赠送",
+        "day": "2027-01-03",
+        "expire": "2027-02-02T23:59",
+        "limit": 500.0,
+        "used": 0.0,
+        "remaining": 500.0
+      },
+      {
+        "desc": "growth_plan_2026_bonus",
+        "day": "2027-01-03",
+        "expire": "2027-02-03T01:14",
+        "limit": 100.0,
+        "used": 0.0,
+        "remaining": 100.0
+      },
+      {
         "desc": "invite_bonus",
         "day": "2026-10-15",
         "expire": "",
@@ -1242,6 +1250,42 @@
     ]
   },
   "claims": [
+    {
+      "at": "2027-01-03T01:14:10+08:00",
+      "day": "2027-01-03",
+      "platform": "百度搭子 DuMate",
+      "repo": "dumate-daily",
+      "desc": "每日签到赠送",
+      "amount": 100.0,
+      "expire": "2027-01-04T00:00",
+      "balance": "积分剩余 6411.11",
+      "run": "https://github.com/adgykun/dumate-daily/actions/runs/53330188726",
+      "daily": true
+    },
+    {
+      "at": "2027-01-03T01:14:10+08:00",
+      "day": "2027-01-03",
+      "platform": "百度搭子 DuMate",
+      "repo": "dumate-daily",
+      "desc": "每日签到赠送",
+      "amount": 500.0,
+      "expire": "2027-02-02T23:59",
+      "balance": "积分剩余 6411.11",
+      "run": "https://github.com/adgykun/dumate-daily/actions/runs/53330188726",
+      "daily": null
+    },
+    {
+      "at": "2027-01-03T01:14:10+08:00",
+      "day": "2027-01-03",
+      "platform": "百度搭子 DuMate",
+      "repo": "dumate-daily",
+      "desc": "growth_plan_2026_bonus",
+      "amount": 100.0,
+      "expire": "2027-02-03T01:14",
+      "balance": "积分剩余 6411.11",
+      "run": "https://github.com/adgykun/dumate-daily/actions/runs/53330188726",
+      "daily": null
+    },
     {
       "at": "2027-01-02T21:05:46+08:00",
       "day": "2027-01-02",
