@@ -3000,16 +3000,16 @@
     {
       "at": "2027-01-02T09:10:16+08:00",
       "date": "2027-01-02",
-      "status": "unconfirmed",
+      "status": "lit",
       "scoreBefore": 0,
-      "scoreAfter": 0,
+      "scoreAfter": 9,
       "streakDays": 1,
       "model": "deepseek-v4.1-flash",
       "tried": [
         "hy4.1-flash",
         "deepseek-v4.1-flash"
       ],
-      "note": "对话已成功发送，但 8 分钟内回读活跃分仍未超过 2（不告警，次日复查）",
+      "note": "延迟复查确认：对话后活跃分延迟入账，当前 9 分，点亮成功",
       "run": "https://github.com/adgykun/workbuddy-daily/actions/runs/53227574106"
     },
     {
@@ -3091,5 +3091,5 @@
       "run": "https://github.com/adgykun/workbuddy-daily/actions/runs/52916530942"
     }
   ],
-  "wbActivityAt": "2027-01-02T09:10:16+08:00"
+  "wbActivityAt": "2027-01-02T11:28:17+08:00"
 }
