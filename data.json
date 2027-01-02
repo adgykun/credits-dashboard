@@ -1,5 +1,5 @@
 {
-  "snapshot": "2027-01-02T19:37:07+08:00",
+  "snapshot": "2027-01-02T20:11:30+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -17,20 +17,20 @@
       "name": "AtomGit CodingPlan",
       "repo": "atomgit-grow",
       "daily": "资格 7 天一轮 · 额度 5 小时滚动",
-      "balance": "CodingPlan Lite-体验版 · 5 小时窗口已用 4 / 300 次（1%）",
+      "balance": "CodingPlan Lite-体验版 · 5 小时窗口已用 6 / 300 次（2%）",
       "expire": "2027-01-08T16:09:44+08:00",
       "visibility": "auto",
       "rule": "订阅型体验资格（非积分余额）：资格 7 天一轮，到期后首次 login 自动领取新一轮；调用额度按 5 小时滚动窗口限流（300 次 / 5 小时），窗口到期自动重置，与资格周期相互独立",
       "source": "Actions 签到时回读 codingplan.expires_at（资格）+ current_usage / rate_limit_windows（5 小时窗口）",
-      "lastCheckin": "2027-01-02T19:07",
-      "reportedAt": "2027-01-02T19:07:44+08:00",
+      "lastCheckin": "2027-01-02T20:11",
+      "reportedAt": "2027-01-02T20:11:30+08:00",
       "alert": false,
       "kind": "renewal",
       "quota": {
         "windowHours": 5,
         "callLimit": 300,
-        "callsUsed": 4,
-        "usagePercent": 1,
+        "callsUsed": 6,
+        "usagePercent": 2,
         "windowResetAt": "2027-01-02T22:09:44"
       },
       "atomgitQuotaAt": "2027-01-02T19:33:34+08:00"
