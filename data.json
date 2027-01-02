@@ -1,5 +1,5 @@
 {
-  "snapshot": "2027-01-02T10:10:05+08:00",
+  "snapshot": "2027-01-02T10:23:23+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -10,8 +10,8 @@
       "visibility": "auto",
       "rule": "每日登录即签到，赠送 300 积分，当天北京时间午夜整清零（不结转）",
       "source": "Actions 签到时回读 daily_credits_expire_at_ms",
-      "lastCheckin": "2027-01-02T09:19",
-      "reportedAt": "2027-01-02T09:19:04+08:00"
+      "lastCheckin": "2027-01-02T10:23",
+      "reportedAt": "2027-01-02T10:23:23+08:00"
     },
     {
       "name": "AtomGit CodingPlan",
