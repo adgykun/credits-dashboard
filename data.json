@@ -1,5 +1,5 @@
 {
-  "snapshot": "2027-01-02T20:11:30+08:00",
+  "snapshot": "2027-01-02T21:05:46+08:00",
   "platforms": [
     {
       "name": "天工",
@@ -87,13 +87,13 @@
       "name": "WorkBuddy 国内版",
       "repo": "workbuddy-daily",
       "daily": "签到 +100，旅行礼物 +10",
-      "balance": "余额 2681.49 积分",
+      "balance": "余额 2736.49 积分",
       "expire": "2027-01-07T14:07:19+08:00",
       "visibility": "auto",
       "rule": "逐笔资源包到期各异：体验版按「当月有效、不结转」以 CycleEndTime 为主口径，其余按 DeductionEndTime 扣费截止；签到时复用 GitHub Secret 中的 OAuth Bearer token 自动回读",
       "source": "签到时回读 get-user-resource → DeductionEndTime / CycleEndTime（Bearer）",
-      "lastCheckin": "2027-01-02T04:38",
-      "reportedAt": "2027-01-02T04:38:20+08:00"
+      "lastCheckin": "2027-01-02T21:05",
+      "reportedAt": "2027-01-02T21:05:46+08:00"
     }
   ],
   "traePacks": [
@@ -218,6 +218,22 @@
       "limit": 9.0,
       "used": 0.0,
       "remaining": 9.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2027-01-02",
+      "expire": "2027-01-09T09:27",
+      "limit": 50.0,
+      "used": 0.0,
+      "remaining": 50.0
+    },
+    {
+      "desc": "Buddy AI个人国内运营裂变包",
+      "day": "2027-01-02",
+      "expire": "2027-01-09T21:05",
+      "limit": 5.0,
+      "used": 0.0,
+      "remaining": 5.0
     },
     {
       "desc": "Buddy AI个人国内运营裂变包",
@@ -1050,6 +1066,22 @@
       },
       {
         "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2027-01-02",
+        "expire": "2027-01-09T09:27",
+        "limit": 50.0,
+        "used": 0.0,
+        "remaining": 50.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
+        "day": "2027-01-02",
+        "expire": "2027-01-09T21:05",
+        "limit": 5.0,
+        "used": 0.0,
+        "remaining": 5.0
+      },
+      {
+        "desc": "Buddy AI个人国内运营裂变包",
         "day": "2026-12-19",
         "expire": "2027-01-19T00:00",
         "limit": 100.0,
@@ -1210,6 +1242,30 @@
     ]
   },
   "claims": [
+    {
+      "at": "2027-01-02T21:05:46+08:00",
+      "day": "2027-01-02",
+      "platform": "WorkBuddy 国内版",
+      "repo": "workbuddy-daily",
+      "desc": "Buddy AI个人国内运营裂变包",
+      "amount": 50.0,
+      "expire": "2027-01-09T09:27",
+      "balance": "余额 2736.49 积分",
+      "run": "https://github.com/adgykun/workbuddy-daily/actions/runs/53301365646",
+      "daily": null
+    },
+    {
+      "at": "2027-01-02T21:05:46+08:00",
+      "day": "2027-01-02",
+      "platform": "WorkBuddy 国内版",
+      "repo": "workbuddy-daily",
+      "desc": "Buddy AI个人国内运营裂变包",
+      "amount": 5.0,
+      "expire": "2027-01-09T21:05",
+      "balance": "余额 2736.49 积分",
+      "run": "https://github.com/adgykun/workbuddy-daily/actions/runs/53301365646",
+      "daily": null
+    },
     {
       "at": "2027-01-02T05:21:52+08:00",
       "day": "2027-01-02",
@@ -2915,8 +2971,8 @@
       "id": "glm-5.3-flash",
       "paidId": "glm-5.3-flash-paid",
       "name": "GLM-5.3-Flash",
-      "usedPercent": 67,
-      "remainPercent": 33,
+      "usedPercent": 68,
+      "remainPercent": 32,
       "status": "normal",
       "resetAt": "2027-01-03T11:21:50+08:00",
       "promoUntil": "2027-01-14",
@@ -2934,7 +2990,7 @@
       "promoText": "12月1日–1月31日，每日赠送免费额度，订阅用户享更高配额。"
     }
   ],
-  "wbModelsAt": "2027-01-02T21:05:21+08:00",
+  "wbModelsAt": "2027-01-02T21:05:46+08:00",
   "wbGrowth": {
     "days": 2,
     "monthTotalDays": 2,
