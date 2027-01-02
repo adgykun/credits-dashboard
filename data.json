@@ -2912,8 +2912,8 @@
       "id": "glm-5.3-flash",
       "paidId": "glm-5.3-flash-paid",
       "name": "GLM-5.3-Flash",
-      "usedPercent": 41,
-      "remainPercent": 59,
+      "usedPercent": 52,
+      "remainPercent": 48,
       "status": "normal",
       "resetAt": "2027-01-03T11:21:50+08:00",
       "promoUntil": "2027-01-14",
@@ -2923,8 +2923,8 @@
       "id": "deepseek-v4.1-flash",
       "paidId": "deepseek-v4.1-flash-paid",
       "name": "Deepseek-V4.1-Flash",
-      "usedPercent": 14,
-      "remainPercent": 86,
+      "usedPercent": 20,
+      "remainPercent": 80,
       "status": "normal",
       "resetAt": "2027-01-03T09:10:23+08:00",
       "promoUntil": "2027-01-14",
@@ -2942,7 +2942,7 @@
       "promoText": "12月1日–1月31日，每日赠送免费额度，订阅用户享更高配额。"
     }
   ],
-  "wbModelsAt": "2027-01-02T14:35:19+08:00",
+  "wbModelsAt": "2027-01-02T14:45:21+08:00",
   "wbGrowth": {
     "days": 2,
     "monthTotalDays": 2,
@@ -2979,7 +2979,7 @@
       }
     ]
   },
-  "wbGrowthAt": "2027-01-02T14:35:19+08:00",
+  "wbGrowthAt": "2027-01-02T14:45:21+08:00",
   "wbActivity": [
     {
       "at": "2027-01-02T09:10:16+08:00",
