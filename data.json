@@ -2939,8 +2939,8 @@
       "id": "deepseek-v4.1-flash",
       "paidId": "deepseek-v4.1-flash-paid",
       "name": "Deepseek-V4.1-Flash",
-      "usedPercent": 7,
-      "remainPercent": 93,
+      "usedPercent": 11,
+      "remainPercent": 89,
       "status": "normal",
       "resetAt": "2027-01-03T09:10:23+08:00",
       "promoUntil": "2027-01-14",
@@ -2958,7 +2958,7 @@
       "promoText": "12月1日–1月31日，每日赠送免费额度，订阅用户享更高配额。"
     }
   ],
-  "wbModelsAt": "2027-01-02T14:05:19+08:00",
+  "wbModelsAt": "2027-01-02T14:15:19+08:00",
   "wbGrowth": {
     "days": 2,
     "monthTotalDays": 2,
@@ -2995,7 +2995,7 @@
       }
     ]
   },
-  "wbGrowthAt": "2027-01-02T14:05:19+08:00",
+  "wbGrowthAt": "2027-01-02T14:15:19+08:00",
   "wbActivity": [
     {
       "at": "2027-01-02T09:10:16+08:00",
